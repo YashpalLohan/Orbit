@@ -55,3 +55,9 @@
 - Restrict replies to one level, and allow only the comment author to edit or delete. Every comment and task activity query is scoped by workspace and project membership.
 - Persist notifications in Postgres, expose per-user read/unread APIs, and deliver new assignment, mention, and reply alerts through authenticated user-specific Socket.IO rooms. Daily due-soon notifications are idempotent per task and calendar day; set `CRON_SECRET` and schedule `/api/cron/due-soon` once per day in Vercel Cron.
 - Activity entries are append-only, and the task drawer shows comment and task activity together. Pagination uses stable comment/activity cursors.
+
+## Phase 10
+
+- Uploads go directly from the browser to Cloudflare R2 with five-minute signed PUT URLs. The web app stores only metadata in Postgres and issues short-lived signed GET URLs after checking task membership.
+- Restrict files to JPEG, PNG, GIF, WebP, PDF, plain text, and CSV, with a 10 MiB maximum. Validate ownership metadata, actual object size, content type, and file signature when the client confirms an upload.
+- Workspace members with `attachment:write` may upload and delete files; all task readers may preview/download. A failed confirm can leave an untracked object, so configure an R2 lifecycle rule to remove unfinished uploads after one day.

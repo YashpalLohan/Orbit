@@ -9,6 +9,7 @@ import { positionBetween, type ClientToServerEvents, type ProjectPresence, type 
 import { AvatarStack, Badge, Button, Card, Input } from '@/components/ui';
 import { KanbanBoard } from '@/components/kanban-board';
 import { TaskComments } from '@/components/task-comments';
+import { TaskAttachments } from '@/components/task-attachments';
 
 export type { Status } from '@teamflow/shared';
 type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
@@ -158,6 +159,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
       <button type="button" onClick={() => setDescriptionTaskId((current) => current === task.id ? null : task.id)} aria-expanded={descriptionTaskId === task.id} className="mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-cream-dark hover:text-ink"><FileText size={13}/>{descriptionTaskId === task.id ? 'Hide description' : 'Description'}</button>
       {descriptionTaskId === task.id ? <CollaborativeDescription key={task.id} taskId={task.id} workspaceId={workspaceId} projectId={projectId} userName={userName} readOnly={!canWrite}/> : null}
       <TaskComments workspaceId={workspaceId} projectId={projectId} taskId={task.id} userId={userId} canWrite={canWrite} count={task._count.comments} socket={socketVersion ? socketRef.current : null} onCount={updateCommentCount}/>
+      <TaskAttachments workspaceId={workspaceId} projectId={projectId} taskId={task.id} canWrite={canWrite}/>
       <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:ml-8">{task.subtasks.map((subtask) => <button key={subtask.id} disabled={!canWrite} type="button" onClick={() => update({ ...task, id: subtask.id, title: subtask.title, status: subtask.status, parentId: task.id, subtasks: [], assignee: null, assigneeId: null, priority: task.priority, dueDate: null, position: subtask.position, _count: { comments: 0 } }, { status: subtask.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex items-center gap-2 text-left text-xs text-body"><span className="flex size-4 items-center justify-center rounded-full border border-line">{subtask.status === 'DONE' ? <Check size={11} className="text-lime-hover"/> : null}</span><span className={subtask.status === 'DONE' ? 'line-through text-muted' : ''}>{subtask.title}</span></button>)}{canWrite ? <form onSubmit={(event) => create(event, task.id)} className="flex gap-2"><Input name="title" placeholder="Add a subtask" minLength={2} maxLength={160} required className="h-9 text-xs" aria-label={`New subtask for ${task.title}`}/><Button size="sm" variant="secondary"><Plus size={14}/>Subtask</Button></form> : null}</div>
     </Card>)}{filtered.length === 0 ? <Card className="p-8 text-center"><p className="font-semibold">No tasks match that view.</p><p className="mt-1 text-sm text-muted">Try a different search or status.</p></Card> : null}</div>}
   </section>;
