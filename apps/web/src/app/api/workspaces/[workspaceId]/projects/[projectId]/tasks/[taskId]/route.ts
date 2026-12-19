@@ -9,7 +9,7 @@ export async function PATCH(request: Request, { params }: Context) {
   const { workspaceId, projectId, taskId } = await params;
   const access = await requireWorkspacePermission(workspaceId, 'task:write'); if (!access.ok) return access.response;
   const limit = isRateLimited(`task-update:${access.userId}:${requestIp(request)}`, 120, 60_000); if (limit) return apiError(429, 'RATE_LIMITED', 'Please wait before changing another task.');
-  const task = await prisma.task.findFirst({ where: { id: taskId, workspaceId, projectId }, select: { id: true, parentId: true } }); if (!task) return apiError(404, 'TASK_NOT_FOUND', 'This task is not available in this project.');
+  const task = await prisma.task.findFirst({ where: { id: taskId, workspaceId, projectId }, select: { id: true, parentId: true, assigneeId: true, title: true } }); if (!task) return apiError(404, 'TASK_NOT_FOUND', 'This task is not available in this project.');
   const parsed = taskUpdateSchema.safeParse(await request.json().catch(() => null)); if (!parsed.success) return Response.json(validationError(parsed.error), { status: 400 });
   const input = parsed.data;
   if (input.parentId !== undefined && input.parentId !== task.parentId) {
@@ -26,7 +26,8 @@ export async function PATCH(request: Request, { params }: Context) {
   };
   const updated = await prisma.task.update({ where: { id: taskId }, data, include: { assignee: { select: { id: true, name: true, email: true, image: true } }, _count: { select: { comments: true } } } });
   await prisma.activityLog.create({ data: { workspaceId, actorId: access.userId, entityType: 'task', entityId: taskId, action: 'updated', metadata: input } });
-  return Response.json({ task: updated });
+  const notifications = input.assigneeId && input.assigneeId !== task.assigneeId && input.assigneeId !== access.userId ? [await prisma.notification.create({ data: { userId: input.assigneeId, type: 'ASSIGNMENT', payload: { workspaceId, projectId, taskId, taskTitle: updated.title, actorId: access.userId } }, select: { id: true, userId: true } })] : [];
+  return Response.json({ task: updated, notifications });
 }
 export async function DELETE(request: Request, { params }: Context) {
   const { workspaceId, projectId, taskId } = await params;

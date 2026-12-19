@@ -43,6 +43,21 @@ io.use(async (socket, next) => {
 io.on('connection', (socket) => {
   const tokenExpiry = socket.data.tokenExpiresAt;
   const expiryTimer = tokenExpiry ? setTimeout(() => socket.disconnect(true), Math.max(0, tokenExpiry * 1000 - Date.now())) : undefined;
+  socket.on('notifications:join', (callback) => { void Promise.resolve(socket.join(`user:${socket.data.userId}`)).then(() => callback?.({ ok: true })); });
+  socket.on('comments:sync', async ({ workspaceId, projectId, commentId }) => {
+    const membership = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: socket.data.userId } }, select: { role: true } });
+    if (!membership || !can(membership.role, 'comment:read')) return;
+    const comment = await prisma.comment.findFirst({ where: { id: commentId, workspaceId, projectId }, include: { author: { select: { id: true, name: true, image: true } } } });
+    if (!comment) return;
+    const { taskId, ...payload } = comment;
+    io.to(`workspace:${workspaceId}`).to(`project:${projectId}`).emit('comment:created', { ...payload, taskId, createdAt: comment.createdAt.toISOString(), updatedAt: comment.updatedAt.toISOString() });
+  });
+  socket.on('notification:sync', async ({ workspaceId, notificationId }) => {
+    const membership = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: socket.data.userId } }, select: { id: true } });
+    if (!membership) return;
+    const notification = await prisma.notification.findFirst({ where: { id: notificationId, createdAt: { gte: new Date(Date.now() - 60_000) }, payload: { path: ['workspaceId'], equals: workspaceId } }, select: { id: true, userId: true, type: true, createdAt: true, payload: true } });
+    if (notification) io.to(`user:${notification.userId}`).emit('notification:new', { ...notification, createdAt: notification.createdAt.toISOString(), payload: notification.payload as Record<string, unknown> });
+  });
   socket.on('project:join', async (payload, callback) => {
     const parsed = projectJoinSchema.safeParse(payload);
     if (!parsed.success) return callback?.({ ok: false, message: 'That project is not available.' });

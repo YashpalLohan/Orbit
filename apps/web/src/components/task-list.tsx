@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { io, type Socket } from 'socket.io-client';
@@ -8,6 +8,7 @@ import { Check, ChevronDown, Circle, Columns3, FileText, List, Plus, Search, Tra
 import { positionBetween, type ClientToServerEvents, type ProjectPresence, type ServerToClientEvents, type Status } from '@teamflow/shared';
 import { AvatarStack, Badge, Button, Card, Input } from '@/components/ui';
 import { KanbanBoard } from '@/components/kanban-board';
+import { TaskComments } from '@/components/task-comments';
 
 export type { Status } from '@teamflow/shared';
 type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
@@ -16,7 +17,7 @@ type Member = { id: string; name: string | null; email: string | null };
 const statuses: Status[] = ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
 const CollaborativeDescription = dynamic(() => import('@/components/collaborative-description').then((module) => module.CollaborativeDescription), { ssr: false, loading: () => <div className="mt-3 h-32 animate-pulse rounded-2xl bg-cream-dark"/> });
 
-export function TaskList({ workspaceId, projectId, initialTasks, members, canWrite, userName }: { workspaceId: string; projectId: string; initialTasks: Task[]; members: Member[]; canWrite: boolean; userName: string }) {
+export function TaskList({ workspaceId, projectId, initialTasks, members, canWrite, userName, userId }: { workspaceId: string; projectId: string; initialTasks: Task[]; members: Member[]; canWrite: boolean; userName: string; userId: string }) {
   const router = useRouter();
   const [tasks, setTasks] = useState(initialTasks);
   const [query, setQuery] = useState('');
@@ -27,6 +28,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
   const [descriptionTaskId, setDescriptionTaskId] = useState<string | null>(null);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting'>('connecting');
   const [presence, setPresence] = useState<ProjectPresence | null>(null);
+  const [socketVersion, setSocketVersion] = useState(0);
   const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
   const filtered = useMemo(() => tasks.filter((task) => (statusFilter === 'ALL' || task.status === statusFilter) && task.title.toLowerCase().includes(query.toLowerCase())), [tasks, statusFilter, query]);
 
@@ -50,6 +52,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
         if (cancelled) return;
         socket = io(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001', { auth: { token }, reconnection: true, reconnectionDelay: 1000, reconnectionDelayMax: 10_000, timeout: 10_000 }) as Socket<ServerToClientEvents, ClientToServerEvents>;
         socketRef.current = socket;
+        setSocketVersion((version) => version + 1);
         socket.on('connect', () => {
           setConnection('live');
           socket?.emit('project:join', { workspaceId, projectId }, (result) => { if (result.presence) setPresence(result.presence); if (result.ok) router.refresh(); });
@@ -78,6 +81,8 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
     return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); socket?.emit('project:leave', { workspaceId, projectId }); socket?.disconnect(); socketRef.current = null; };
   }, [projectId, router, workspaceId]);
 
+  const updateCommentCount = useCallback((taskId: string, count: number) => setTasks((current) => current.map((task) => task.id === taskId ? { ...task, _count: { comments: count } } : task)), []);
+
   async function create(event: FormEvent<HTMLFormElement>, parentId?: string) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -104,7 +109,9 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
     setError('');
     try {
       const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) });
-      if (!response.ok) { const result = await response.json() as { error?: { message?: string } }; setError(result.error?.message ?? 'Could not save the task.'); setTasks(previous); return; }
+      const result = await response.json() as { error?: { message?: string }; notifications?: Array<{ id: string }> };
+      if (!response.ok) { setError(result.error?.message ?? 'Could not save the task.'); setTasks(previous); return; }
+      for (const notification of result.notifications ?? []) socketRef.current?.emit('notification:sync', { workspaceId, notificationId: notification.id });
       socketRef.current?.emit('task:sync', { workspaceId, projectId, taskId: task.id });
       router.refresh();
     } catch { setError('Could not save the task.'); setTasks(previous); }
@@ -150,6 +157,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
       </div>
       <button type="button" onClick={() => setDescriptionTaskId((current) => current === task.id ? null : task.id)} aria-expanded={descriptionTaskId === task.id} className="mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-cream-dark hover:text-ink"><FileText size={13}/>{descriptionTaskId === task.id ? 'Hide description' : 'Description'}</button>
       {descriptionTaskId === task.id ? <CollaborativeDescription key={task.id} taskId={task.id} workspaceId={workspaceId} projectId={projectId} userName={userName} readOnly={!canWrite}/> : null}
+      <TaskComments workspaceId={workspaceId} projectId={projectId} taskId={task.id} userId={userId} canWrite={canWrite} count={task._count.comments} socket={socketVersion ? socketRef.current : null} onCount={updateCommentCount}/>
       <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:ml-8">{task.subtasks.map((subtask) => <button key={subtask.id} disabled={!canWrite} type="button" onClick={() => update({ ...task, id: subtask.id, title: subtask.title, status: subtask.status, parentId: task.id, subtasks: [], assignee: null, assigneeId: null, priority: task.priority, dueDate: null, position: subtask.position, _count: { comments: 0 } }, { status: subtask.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex items-center gap-2 text-left text-xs text-body"><span className="flex size-4 items-center justify-center rounded-full border border-line">{subtask.status === 'DONE' ? <Check size={11} className="text-lime-hover"/> : null}</span><span className={subtask.status === 'DONE' ? 'line-through text-muted' : ''}>{subtask.title}</span></button>)}{canWrite ? <form onSubmit={(event) => create(event, task.id)} className="flex gap-2"><Input name="title" placeholder="Add a subtask" minLength={2} maxLength={160} required className="h-9 text-xs" aria-label={`New subtask for ${task.title}`}/><Button size="sm" variant="secondary"><Plus size={14}/>Subtask</Button></form> : null}</div>
     </Card>)}{filtered.length === 0 ? <Card className="p-8 text-center"><p className="font-semibold">No tasks match that view.</p><p className="mt-1 text-sm text-muted">Try a different search or status.</p></Card> : null}</div>}
   </section>;

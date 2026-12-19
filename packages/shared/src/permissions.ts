@@ -10,6 +10,7 @@ export const permissions = [
   'project:write',
   'task:read',
   'task:write',
+  'comment:read',
   'comment:write',
   'attachment:write',
   'analytics:read',
@@ -19,8 +20,8 @@ export type Permission = (typeof permissions)[number];
 const rolePermissions: Record<WorkspaceRole, ReadonlySet<Permission>> = {
   OWNER: new Set(permissions),
   ADMIN: new Set(permissions.filter((permission) => permission !== 'workspace:update')),
-  MEMBER: new Set(['workspace:read', 'member:read', 'project:read', 'project:write', 'task:read', 'task:write', 'comment:write', 'attachment:write', 'analytics:read']),
-  VIEWER: new Set(['workspace:read', 'member:read', 'project:read', 'task:read', 'analytics:read']),
+  MEMBER: new Set(['workspace:read', 'member:read', 'project:read', 'project:write', 'task:read', 'task:write', 'comment:read', 'comment:write', 'attachment:write', 'analytics:read']),
+  VIEWER: new Set(['workspace:read', 'member:read', 'project:read', 'task:read', 'comment:read', 'analytics:read']),
 };
 
 export interface WorkspaceGrant {

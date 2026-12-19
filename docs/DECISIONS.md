@@ -48,3 +48,10 @@
 - Use the y-websocket wire protocol with the WebSocket upgrade handler attached to the same HTTP server as Express and Socket.IO. Yjs merges concurrent edits; task membership and the shared `task:write` permission are checked before document access.
 - Keep a browser IndexedDB copy of each task document so edits made while Render is asleep survive refreshes and replay when the provider reconnects. The in-memory provider also uses exponential reconnect backoff.
 - VIEWER members may receive document state but the server closes the connection if they send a document update; presence awareness remains per Yjs room.
+
+## Phase 9
+
+- Store comments as plain text and render them as text nodes. Mentions use workspace member email addresses (`@name@example.com`) so notifications resolve to verified workspace membership without accepting arbitrary user IDs.
+- Restrict replies to one level, and allow only the comment author to edit or delete. Every comment and task activity query is scoped by workspace and project membership.
+- Persist notifications in Postgres, expose per-user read/unread APIs, and deliver new assignment, mention, and reply alerts through authenticated user-specific Socket.IO rooms. Daily due-soon notifications are idempotent per task and calendar day; set `CRON_SECRET` and schedule `/api/cron/due-soon` once per day in Vercel Cron.
+- Activity entries are append-only, and the task drawer shows comment and task activity together. Pagination uses stable comment/activity cursors.

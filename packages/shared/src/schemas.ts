@@ -25,6 +25,8 @@ export const taskUpdateSchema = taskInputSchema.partial();
 export const realtimeTicketSchema = z.object({ token: z.string().min(16).max(8192) });
 export const projectJoinSchema = z.object({ workspaceId: z.string().min(1), projectId: z.string().min(1) });
 export const taskSyncSchema = z.object({ workspaceId: z.string().min(1), projectId: z.string().min(1), taskId: z.string().min(1) });
+export const commentInputSchema = z.object({ body: z.string().trim().min(1).max(5000), parentId: z.string().min(1).nullable().optional() });
+export const commentUpdateSchema = z.object({ body: z.string().trim().min(1).max(5000) });
 export const apiErrorSchema = z.object({ error: z.object({ code: z.string(), message: z.string(), details: z.record(z.string(), z.array(z.string())).optional() }) });
 
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
