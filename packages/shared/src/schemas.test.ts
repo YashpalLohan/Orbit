@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInviteSchema, createWorkspaceSchema, signUpSchema, taskInputSchema, taskUpdateSchema } from './schemas';
+import { positionBetween, positionAtEnd } from './ordering';
 
 describe('shared request schemas', () => {
   it('normalizes email addresses and trims workspace names', () => {
@@ -16,5 +17,13 @@ describe('shared request schemas', () => {
     expect(taskInputSchema.parse({ title: '  Ship the first draft  ', priority: 'HIGH' })).toMatchObject({ title: 'Ship the first draft', priority: 'HIGH' });
     expect(taskInputSchema.safeParse({ title: 'x', parentId: 'parent' }).success).toBe(false);
     expect(taskUpdateSchema.parse({ status: 'DONE' })).toEqual({ status: 'DONE' });
+  });
+
+  it('creates sortable fractional keys between neighbors', () => {
+    const first = positionBetween(null, null);
+    const next = positionAtEnd(first);
+    const middle = positionBetween(first, next);
+    expect(first < middle && middle < next).toBe(true);
+    expect(first < positionAtEnd(first)).toBe(true);
   });
 });

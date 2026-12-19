@@ -22,6 +22,7 @@ export async function PATCH(request: Request, { params }: Context) {
     ...(input.assigneeId === null ? { assignee: { disconnect: true } } : input.assigneeId ? { assignee: { connect: { id: input.assigneeId } } } : {}),
     ...(input.parentId === null ? { parent: { disconnect: true } } : input.parentId ? { parent: { connect: { id: input.parentId } } } : {}),
     ...(input.dueDate !== undefined ? { dueDate: input.dueDate ? new Date(input.dueDate) : null } : {}),
+    ...(input.position !== undefined ? { position: input.position } : {}),
   };
   const updated = await prisma.task.update({ where: { id: taskId }, data, include: { assignee: { select: { id: true, name: true, email: true, image: true } }, _count: { select: { comments: true } } } });
   await prisma.activityLog.create({ data: { workspaceId, actorId: access.userId, entityType: 'task', entityId: taskId, action: 'updated', metadata: input } });

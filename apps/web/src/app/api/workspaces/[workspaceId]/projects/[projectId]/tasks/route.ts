@@ -1,4 +1,4 @@
-import { taskInputSchema, validationError } from '@teamflow/shared';
+import { positionAtEnd, taskInputSchema, validationError } from '@teamflow/shared';
 import { prisma } from '@teamflow/db';
 import { apiError } from '@/lib/api-response';
 import { requireWorkspacePermission } from '@/lib/workspace-access';
@@ -29,7 +29,7 @@ export async function POST(request: Request, { params }: Context) {
   if (input.parentId) { const parent = await prisma.task.findFirst({ where: { id: input.parentId, workspaceId, projectId }, select: { id: true, parentId: true } }); if (!parent || parent.parentId) return apiError(400, 'INVALID_PARENT', 'Subtasks can be nested one level deep.'); }
   if (input.assigneeId) { const member = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: input.assigneeId } }, select: { userId: true } }); if (!member) return apiError(400, 'INVALID_ASSIGNEE', 'Choose someone in this workspace.'); }
   const last = await prisma.task.findFirst({ where: { workspaceId, projectId, parentId: input.parentId ?? null }, orderBy: { position: 'desc' }, select: { position: true } });
-  const task = await prisma.task.create({ data: { workspace: { connect: { id: workspaceId } }, project: { connect: { id: projectId } }, ...(input.parentId ? { parent: { connect: { id: input.parentId } } } : {}), title: input.title, ...(input.status ? { status: input.status } : {}), ...(input.priority ? { priority: input.priority } : {}), ...(input.assigneeId ? { assignee: { connect: { id: input.assigneeId } } } : {}), dueDate: input.dueDate ? new Date(input.dueDate) : null, position: `a${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}` }, include: { assignee: { select: { id: true, name: true, email: true, image: true } }, _count: { select: { comments: true } } } });
+  const task = await prisma.task.create({ data: { workspace: { connect: { id: workspaceId } }, project: { connect: { id: projectId } }, ...(input.parentId ? { parent: { connect: { id: input.parentId } } } : {}), title: input.title, ...(input.status ? { status: input.status } : {}), ...(input.priority ? { priority: input.priority } : {}), ...(input.assigneeId ? { assignee: { connect: { id: input.assigneeId } } } : {}), dueDate: input.dueDate ? new Date(input.dueDate) : null, position: positionAtEnd(last?.position ?? null) }, include: { assignee: { select: { id: true, name: true, email: true, image: true } }, _count: { select: { comments: true } } } });
   await prisma.activityLog.create({ data: { workspaceId, actorId: access.userId, entityType: 'task', entityId: task.id, action: 'created', metadata: { title: task.title, projectId } } });
   return Response.json({ task }, { status: 201 });
 }

@@ -28,3 +28,9 @@
 - Project archive toggles the existing `Project.status`; it does not delete tasks. Task deletion remains explicit and cascades its subtasks through the Prisma relation.
 - Search and status filters are immediately responsive over the authorized project task set; the API also supports bounded title search and status filtering for later paginated views.
 - Subtasks are restricted server-side to one child level. Project teams supply the assignee choices; workspace membership is rechecked on every assignment write.
+
+## Phase 6
+
+- Use the `fractional-indexing` library for task ordering keys so moving a task writes only its new key and status. Existing demo seed rows are rewritten with valid fractional keys on each seed run.
+- Keep list and board views side by side. Board lanes accept keyboard and pointer drags; failed writes restore the prior task list and show an error.
+- Dragging inserts before the hovered card or appends when dropped on a lane body. Lanes remain horizontally scrollable and snap on narrow screens.

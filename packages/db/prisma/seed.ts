@@ -1,4 +1,5 @@
 import { PrismaClient, Priority, Role, TaskStatus } from '@prisma/client';
+import { generateNKeysBetween } from 'fractional-indexing';
 
 const prisma = new PrismaClient();
 
@@ -42,17 +43,18 @@ async function main() {
   const statuses = [TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW, TaskStatus.DONE, TaskStatus.BACKLOG];
   const priorities = [Priority.LOW, Priority.MEDIUM, Priority.HIGH, Priority.URGENT];
   for (const [projectIndex, project] of projects.entries()) {
+    const positions = generateNKeysBetween(null, null, 20);
     for (let index = 0; index < 20; index += 1) {
       const title = `${['Explore', 'Design', 'Review', 'Prepare', 'Share'][index % 5]} ${['ideas', 'the brief', 'key screens', 'feedback', 'next steps'][Math.floor(index / 5)]} ${index + 1}`;
       const task = await prisma.task.upsert({
         where: { id: `demo-${project.key}-${index + 1}` },
-        update: {},
+        update: { position: positions[index]! },
         create: {
           id: `demo-${project.key}-${index + 1}`,
           workspaceId: workspace.id,
           projectId: project.id,
           title,
-          position: `a${String(index).padStart(2, '0')}`,
+          position: positions[index]!,
           status: statuses[index % statuses.length]!,
           priority: priorities[index % priorities.length]!,
           assigneeId: users[index % users.length]!.id,
