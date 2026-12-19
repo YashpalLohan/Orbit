@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { workspaceRoles } from './permissions';
+import { workspaceRoles } from './permissions.js';
 
 export const roleSchema = z.enum(workspaceRoles);
 export const signUpSchema = z.object({
@@ -18,9 +18,13 @@ export const createTeamSchema = z.object({
 });
 export const projectInputSchema = z.object({ name: z.string().trim().min(2).max(80), key: z.string().trim().min(2).max(8).regex(/^[A-Za-z0-9]+$/).optional(), description: z.string().trim().max(2000).optional(), teamId: z.string().min(1).nullable().optional() });
 export const taskStatusSchema = z.enum(['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE']);
+export type Status = z.infer<typeof taskStatusSchema>;
 export const prioritySchema = z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']);
 export const taskInputSchema = z.object({ title: z.string().trim().min(2).max(160), status: taskStatusSchema.optional(), priority: prioritySchema.optional(), assigneeId: z.string().min(1).nullable().optional(), dueDate: z.string().datetime().nullable().optional(), parentId: z.string().min(1).nullable().optional(), position: z.string().min(2).max(100).optional() });
 export const taskUpdateSchema = taskInputSchema.partial();
+export const realtimeTicketSchema = z.object({ token: z.string().min(16).max(8192) });
+export const projectJoinSchema = z.object({ workspaceId: z.string().min(1), projectId: z.string().min(1) });
+export const taskSyncSchema = z.object({ workspaceId: z.string().min(1), projectId: z.string().min(1), taskId: z.string().min(1) });
 export const apiErrorSchema = z.object({ error: z.object({ code: z.string(), message: z.string(), details: z.record(z.string(), z.array(z.string())).optional() }) });
 
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;

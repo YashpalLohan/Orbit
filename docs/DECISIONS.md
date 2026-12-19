@@ -34,3 +34,10 @@
 - Use the `fractional-indexing` library for task ordering keys so moving a task writes only its new key and status. Existing demo seed rows are rewritten with valid fractional keys on each seed run.
 - Keep list and board views side by side. Board lanes accept keyboard and pointer drags; failed writes restore the prior task list and show an error.
 - Dragging inserts before the hovered card or appends when dropped on a lane body. Lanes remain horizontally scrollable and snap on narrow screens.
+
+## Phase 7
+
+- Issue five-minute Auth.js encrypted realtime tickets from the authenticated web app using a dedicated salt and the shared `AUTH_SECRET`. The realtime server decrypts the ticket and rechecks the user record.
+- Join workspace and project rooms only after checking workspace membership and project ownership. Every task broadcast rechecks membership and write permission and reads the task from Postgres before emitting it.
+- Treat Socket.IO as a delivery and presence channel; the existing authenticated HTTP APIs remain the mutation source of truth. Clients broadcast after successful writes and refresh from Postgres after reconnect.
+- Disconnect sockets when their short-lived ticket expires; clients request a fresh ticket and reconnect with Socket.IO backoff.

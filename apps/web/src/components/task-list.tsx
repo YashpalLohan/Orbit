@@ -1,37 +1,151 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { io, type Socket } from 'socket.io-client';
 import { Check, ChevronDown, Circle, Columns3, List, Plus, Search, Trash2 } from 'lucide-react';
-import { positionBetween } from '@teamflow/shared';
-import { Badge, Button, Card, Input } from '@/components/ui';
+import { positionBetween, type ClientToServerEvents, type ProjectPresence, type ServerToClientEvents, type Status } from '@teamflow/shared';
+import { AvatarStack, Badge, Button, Card, Input } from '@/components/ui';
 import { KanbanBoard } from '@/components/kanban-board';
 
-export type Status = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE';
+export type { Status } from '@teamflow/shared';
 type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 export type Task = { id: string; title: string; status: Status; priority: Priority; assigneeId: string | null; dueDate: Date | string | null; parentId: string | null; position: string; assignee: { id: string; name: string | null; email: string | null } | null; subtasks: Array<{ id: string; title: string; status: Status; position: string }>; _count: { comments: number } };
 type Member = { id: string; name: string | null; email: string | null };
 const statuses: Status[] = ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
-const priorities: Priority[] = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
 
 export function TaskList({ workspaceId, projectId, initialTasks, members, canWrite }: { workspaceId: string; projectId: string; initialTasks: Task[]; members: Member[]; canWrite: boolean }) {
-  const router = useRouter(); const [tasks, setTasks] = useState(initialTasks); const [query, setQuery] = useState(''); const [statusFilter, setStatusFilter] = useState('ALL'); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [view, setView] = useState<'list' | 'board'>('list');
+  const router = useRouter();
+  const [tasks, setTasks] = useState(initialTasks);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<'list' | 'board'>('list');
+  const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting'>('connecting');
+  const [presence, setPresence] = useState<ProjectPresence | null>(null);
+  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
   const filtered = useMemo(() => tasks.filter((task) => (statusFilter === 'ALL' || task.status === statusFilter) && task.title.toLowerCase().includes(query.toLowerCase())), [tasks, statusFilter, query]);
+
+  useEffect(() => setTasks(initialTasks), [initialTasks]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let refreshing = false;
+    let socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
+    async function fetchTicket() {
+      const response = await fetch('/api/realtime-token', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Live connection is unavailable.');
+      const result = await response.json() as { token?: string };
+      if (!result.token) throw new Error('Live connection is unavailable.');
+      return result.token;
+    }
+    async function connect() {
+      try {
+        const token = await fetchTicket();
+        if (cancelled) return;
+        socket = io(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001', { auth: { token }, reconnection: true, reconnectionDelay: 1000, reconnectionDelayMax: 10_000, timeout: 10_000 }) as Socket<ServerToClientEvents, ClientToServerEvents>;
+        socketRef.current = socket;
+        socket.on('connect', () => {
+          setConnection('live');
+          socket?.emit('project:join', { workspaceId, projectId }, (result) => { if (result.presence) setPresence(result.presence); if (result.ok) router.refresh(); });
+        });
+        socket.on('disconnect', () => setConnection('reconnecting'));
+        socket.on('connect_error', async () => {
+          setConnection('reconnecting');
+          if (refreshing || cancelled) return;
+          refreshing = true;
+          try { const freshToken = await fetchTicket(); if (!cancelled && socket) { socket.auth = { token: freshToken }; socket.connect(); } }
+          catch { if (!cancelled) retryTimer = setTimeout(() => { void connect(); }, 3000); }
+          finally { refreshing = false; }
+        });
+        socket.on('presence:changed', (nextPresence) => setPresence(nextPresence));
+        socket.on('presence:left', ({ userId }) => setPresence((current) => current ? { ...current, viewers: current.viewers.filter((viewer) => viewer.userId !== userId) } : current));
+        socket.on('task:updated', (updated) => setTasks((current) => {
+          if (!current.some((task) => task.id === updated.id)) { router.refresh(); return current; }
+          return current.map((task) => task.id === updated.id ? { ...task, title: updated.title, status: updated.status, priority: updated.priority, position: updated.position, assigneeId: updated.assigneeId, dueDate: updated.dueDate } : task);
+        }));
+        socket.on('task:removed', ({ taskId }) => setTasks((current) => current.filter((task) => task.id !== taskId && task.parentId !== taskId)));
+      } catch {
+        if (!cancelled) { setConnection('reconnecting'); retryTimer = setTimeout(() => { void connect(); }, 3000); }
+      }
+    }
+    void connect();
+    return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); socket?.emit('project:leave', { workspaceId, projectId }); socket?.disconnect(); socketRef.current = null; };
+  }, [projectId, router, workspaceId]);
+
   async function create(event: FormEvent<HTMLFormElement>, parentId?: string) {
-    event.preventDefault(); const form = event.currentTarget; const title = String(new FormData(form).get('title') ?? '').trim(); if (!title) return;
-    setBusy(true); setError(''); try { const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, ...(parentId ? { parentId } : {}) }) }); const result = await response.json() as { task?: Task; error?: { message?: string } }; if (!response.ok || !result.task) { setError(result.error?.message ?? 'Could not create the task.'); return; } form.reset(); const created = { ...result.task!, subtasks: result.task!.subtasks ?? [], _count: result.task!._count ?? { comments: 0 } }; if (parentId) setTasks((current) => current.map((item) => item.id === parentId ? { ...item, subtasks: [...item.subtasks, { id: created.id, title: created.title, status: created.status, position: 'z' }] } : item)); else setTasks((current) => [...current, created]); router.refresh(); } catch { setError('Could not create the task.'); } finally { setBusy(false); }
+    event.preventDefault();
+    const form = event.currentTarget;
+    const title = String(new FormData(form).get('title') ?? '').trim();
+    if (!title) return;
+    setBusy(true); setError('');
+    try {
+      const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, ...(parentId ? { parentId } : {}) }) });
+      const result = await response.json() as { task?: Task; error?: { message?: string } };
+      if (!response.ok || !result.task) { setError(result.error?.message ?? 'Could not create the task.'); return; }
+      form.reset();
+      const created: Task = { ...result.task, subtasks: result.task.subtasks ?? [], _count: result.task._count ?? { comments: 0 } };
+      if (parentId) setTasks((current) => current.map((item) => item.id === parentId ? { ...item, subtasks: [...item.subtasks, { id: created.id, title: created.title, status: created.status, position: created.position }] } : item));
+      else setTasks((current) => [...current, created]);
+      socketRef.current?.emit('task:sync', { workspaceId, projectId, taskId: created.id });
+      router.refresh();
+    } catch { setError('Could not create the task.'); }
+    finally { setBusy(false); }
   }
-  async function update(task: Task, changes: Record<string, unknown>) { const previous = tasks; setTasks((current) => current.map((item) => item.id === task.id ? { ...item, ...changes } as Task : item)); setError(''); try { const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) }); if (!response.ok) { const result = await response.json() as { error?: { message?: string } }; setError(result.error?.message ?? 'Could not save the task.'); setTasks(previous); return; } router.refresh(); } catch { setError('Could not save the task.'); setTasks(previous); } }
-  async function move(task: Task, status: Status, position: string) { const previous = tasks; setTasks((current) => current.map((item) => item.id === task.id ? { ...item, status, position } : item)); setError(''); try { const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status, position }) }); if (!response.ok) { const result = await response.json() as { error?: { message?: string } }; setError(result.error?.message ?? 'Could not move the task.'); setTasks(previous); return; } router.refresh(); } catch { setError('Could not move the task.'); setTasks(previous); } }
-  async function remove(task: Task) { if (!window.confirm(`Delete “${task.title}” and its subtasks?`)) return; try { const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'DELETE' }); if (!response.ok) { setError('Could not delete the task.'); return; } setTasks((current) => current.filter((item) => item.id !== task.id && item.parentId !== task.id)); router.refresh(); } catch { setError('Could not delete the task.'); } }
-  return <section className="mt-8"><div className="flex flex-col gap-3 sm:flex-row"><label className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"/><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks" aria-label="Search tasks" className="pl-10"/></label><label className="relative sm:w-52"><span className="sr-only">Filter tasks by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-11 w-full appearance-none rounded-xl border border-line bg-paper px-3.5 pr-9 text-sm focus:border-lime focus:outline-none"><option value="ALL">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select><ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"/></label></div>
+
+  async function update(task: Task, changes: Record<string, unknown>) {
+    const previous = tasks;
+    setTasks((current) => current.map((item) => item.id === task.id ? { ...item, ...changes } as Task : item));
+    setError('');
+    try {
+      const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) });
+      if (!response.ok) { const result = await response.json() as { error?: { message?: string } }; setError(result.error?.message ?? 'Could not save the task.'); setTasks(previous); return; }
+      socketRef.current?.emit('task:sync', { workspaceId, projectId, taskId: task.id });
+      router.refresh();
+    } catch { setError('Could not save the task.'); setTasks(previous); }
+  }
+
+  async function move(task: Task, status: Status, position: string) {
+    const previous = tasks;
+    setTasks((current) => current.map((item) => item.id === task.id ? { ...item, status, position } : item));
+    setError('');
+    try {
+      const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status, position }) });
+      if (!response.ok) { const result = await response.json() as { error?: { message?: string } }; setError(result.error?.message ?? 'Could not move the task.'); setTasks(previous); return; }
+      socketRef.current?.emit('task:sync', { workspaceId, projectId, taskId: task.id });
+      router.refresh();
+    } catch { setError('Could not move the task.'); setTasks(previous); }
+  }
+
+  async function remove(task: Task) {
+    if (!window.confirm(`Delete “${task.title}” and its subtasks?`)) return;
+    try {
+      const response = await fetch(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${task.id}`, { method: 'DELETE' });
+      if (!response.ok) { setError('Could not delete the task.'); return; }
+      setTasks((current) => current.filter((item) => item.id !== task.id && item.parentId !== task.id));
+      socketRef.current?.emit('task:deleted', { workspaceId, projectId, taskId: task.id });
+      router.refresh();
+    } catch { setError('Could not delete the task.'); }
+  }
+
+  return <section className="mt-8">
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <label className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"/><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks" aria-label="Search tasks" className="pl-10"/></label>
+      <label className="relative sm:w-52"><span className="sr-only">Filter tasks by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-11 w-full appearance-none rounded-xl border border-line bg-paper px-3.5 pr-9 text-sm focus:border-lime focus:outline-none"><option value="ALL">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select><ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"/></label>
+    </div>
     {canWrite ? <form onSubmit={create} className="mt-4 flex gap-2"><Input name="title" placeholder="Add a task…" minLength={2} maxLength={160} required aria-label="New task title"/><Button disabled={busy}><Plus size={16}/>Add task</Button></form> : null}
-    <div className="mt-4 flex justify-end gap-1 rounded-full border border-line bg-paper p-1"><button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${view === 'list' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}><List size={14}/>List</button><button type="button" aria-pressed={view === 'board'} onClick={() => setView('board')} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${view === 'board' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}><Columns3 size={14}/>Board</button></div>
     {error ? <p role="alert" className="mt-3 text-sm text-coral">{error}</p> : null}
-    {view === 'board' ? <KanbanBoard tasks={filtered} canWrite={canWrite} onMove={move}/> : <div className="mt-5 space-y-2">{filtered.filter((task) => !task.parentId).map((task) => <Card key={task.id} className="p-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><button type="button" disabled={!canWrite} onClick={() => update(task, { status: task.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default">{task.status === 'DONE' ? <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink"><Check size={13}/></span> : <Circle size={19} className="shrink-0 text-muted"/>}<span className={task.status === 'DONE' ? 'truncate text-sm text-muted line-through' : 'truncate text-sm font-semibold'}>{task.title}</span></button><div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-0"><Badge variant={task.priority === 'URGENT' || task.priority === 'HIGH' ? 'coral' : task.priority === 'MEDIUM' ? 'amber' : 'outline'}>{task.priority}</Badge><select aria-label={`Status for ${task.title}`} disabled={!canWrite} value={task.status} onChange={(event) => update(task, { status: event.target.value })} className="h-8 rounded-full border border-line bg-cream px-2.5 text-xs font-semibold"><option value="BACKLOG">Backlog</option><option value="TODO">To do</option><option value="IN_PROGRESS">In progress</option><option value="IN_REVIEW">In review</option><option value="DONE">Done</option></select><select aria-label={`Priority for ${task.title}`} disabled={!canWrite} value={task.priority} onChange={(event) => update(task, { priority: event.target.value })} className="h-8 max-w-32 rounded-full border border-line bg-cream px-2 text-xs"><option value="LOW">Low priority</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></select><select aria-label={`Assignee for ${task.title}`} disabled={!canWrite} value={task.assigneeId ?? ''} onChange={(event) => update(task, { assigneeId: event.target.value || null })} className="h-8 max-w-36 rounded-full border border-line bg-cream px-2 text-xs"><option value="">Unassigned</option>{members.map((member) => <option key={member.id} value={member.id}>{member.name ?? member.email}</option>)}</select><input type="date" aria-label={`Due date for ${task.title}`} disabled={!canWrite} value={task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : ""} onChange={(event) => update(task, { dueDate: event.target.value ? new Date(`${event.target.value}T12:00:00.000Z`).toISOString() : null })} className="h-8 max-w-36 rounded-full border border-line bg-cream px-2 text-xs"/>{canWrite ? <button type="button" onClick={() => remove(task)} aria-label={`Delete ${task.title}`} className="rounded-full p-2 text-muted hover:bg-coral/10 hover:text-coral"><Trash2 size={15}/></button> : null}</div></div>
-      <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:ml-8">{task.subtasks.map((subtask) => <button key={subtask.id} disabled={!canWrite} type="button" onClick={() => update({ ...task, id: subtask.id, title: subtask.title, status: subtask.status, parentId: task.id, subtasks: [], assignee: null, assigneeId: null, priority: task.priority, dueDate: null, _count: { comments: 0 } }, { status: subtask.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex items-center gap-2 text-left text-xs text-body"><span className="flex size-4 items-center justify-center rounded-full border border-line">{subtask.status === 'DONE' ? <Check size={11} className="text-lime-hover"/> : null}</span><span className={subtask.status === 'DONE' ? 'line-through text-muted' : ''}>{subtask.title}</span></button>)}{canWrite ? <form onSubmit={(event) => create(event, task.id)} className="flex gap-2"><Input name="title" placeholder="Add a subtask" minLength={2} maxLength={160} required className="h-9 text-xs" aria-label={`New subtask for ${task.title}`}/><Button size="sm" variant="secondary"><Plus size={14}/>Subtask</Button></form> : null}</div>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2"><Badge variant={connection === 'live' ? 'lime' : 'amber'}>{connection === 'live' ? 'Live' : connection === 'connecting' ? 'Connecting…' : 'Reconnecting…'}</Badge>{presence?.viewers.length ? <AvatarStack limit={4} people={presence.viewers.map(({ name }) => ({ name }))}/> : <span className="text-xs text-muted">No teammates viewing</span>}</div>
+      <div className="flex gap-1 rounded-full border border-line bg-paper p-1"><button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${view === 'list' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}><List size={14}/>List</button><button type="button" aria-pressed={view === 'board'} onClick={() => setView('board')} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${view === 'board' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}><Columns3 size={14}/>Board</button></div>
+    </div>
+    {view === 'board' ? <KanbanBoard tasks={filtered} canWrite={canWrite} onMove={move}/> : <div className="mt-5 space-y-2">{filtered.filter((task) => !task.parentId).map((task) => <Card key={task.id} className="p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><button type="button" disabled={!canWrite} onClick={() => update(task, { status: task.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default">{task.status === 'DONE' ? <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink"><Check size={13}/></span> : <Circle size={19} className="shrink-0 text-muted"/>}<span className={task.status === 'DONE' ? 'truncate text-sm text-muted line-through' : 'truncate text-sm font-semibold'}>{task.title}</span></button>
+        <div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-0"><Badge variant={task.priority === 'URGENT' || task.priority === 'HIGH' ? 'coral' : task.priority === 'MEDIUM' ? 'amber' : 'outline'}>{task.priority}</Badge><select aria-label={`Status for ${task.title}`} disabled={!canWrite} value={task.status} onChange={(event) => update(task, { status: event.target.value })} className="h-8 rounded-full border border-line bg-cream px-2.5 text-xs font-semibold"><option value="BACKLOG">Backlog</option><option value="TODO">To do</option><option value="IN_PROGRESS">In progress</option><option value="IN_REVIEW">In review</option><option value="DONE">Done</option></select><select aria-label={`Priority for ${task.title}`} disabled={!canWrite} value={task.priority} onChange={(event) => update(task, { priority: event.target.value })} className="h-8 max-w-32 rounded-full border border-line bg-cream px-2 text-xs"><option value="LOW">Low priority</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></select><select aria-label={`Assignee for ${task.title}`} disabled={!canWrite} value={task.assigneeId ?? ''} onChange={(event) => update(task, { assigneeId: event.target.value || null })} className="h-8 max-w-36 rounded-full border border-line bg-cream px-2 text-xs"><option value="">Unassigned</option>{members.map((member) => <option key={member.id} value={member.id}>{member.name ?? member.email}</option>)}</select><input type="date" aria-label={`Due date for ${task.title}`} disabled={!canWrite} value={task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : ''} onChange={(event) => update(task, { dueDate: event.target.value ? new Date(`${event.target.value}T12:00:00.000Z`).toISOString() : null })} className="h-8 max-w-36 rounded-full border border-line bg-cream px-2 text-xs"/>{canWrite ? <button type="button" onClick={() => remove(task)} aria-label={`Delete ${task.title}`} className="rounded-full p-2 text-muted hover:bg-coral/10 hover:text-coral"><Trash2 size={15}/></button> : null}</div>
+      </div>
+      <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:ml-8">{task.subtasks.map((subtask) => <button key={subtask.id} disabled={!canWrite} type="button" onClick={() => update({ ...task, id: subtask.id, title: subtask.title, status: subtask.status, parentId: task.id, subtasks: [], assignee: null, assigneeId: null, priority: task.priority, dueDate: null, position: subtask.position, _count: { comments: 0 } }, { status: subtask.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex items-center gap-2 text-left text-xs text-body"><span className="flex size-4 items-center justify-center rounded-full border border-line">{subtask.status === 'DONE' ? <Check size={11} className="text-lime-hover"/> : null}</span><span className={subtask.status === 'DONE' ? 'line-through text-muted' : ''}>{subtask.title}</span></button>)}{canWrite ? <form onSubmit={(event) => create(event, task.id)} className="flex gap-2"><Input name="title" placeholder="Add a subtask" minLength={2} maxLength={160} required className="h-9 text-xs" aria-label={`New subtask for ${task.title}`}/><Button size="sm" variant="secondary"><Plus size={14}/>Subtask</Button></form> : null}</div>
     </Card>)}{filtered.length === 0 ? <Card className="p-8 text-center"><p className="font-semibold">No tasks match that view.</p><p className="mt-1 text-sm text-muted">Try a different search or status.</p></Card> : null}</div>}
   </section>;
 }
-
-
