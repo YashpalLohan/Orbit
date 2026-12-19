@@ -35,6 +35,7 @@ export async function DELETE(request: Request, { params }: Context) {
   const task = await prisma.task.findFirst({ where: { id: taskId, workspaceId, projectId }, select: { id: true, title: true } }); if (!task) return apiError(404, 'TASK_NOT_FOUND', 'This task is not available in this project.');
   await prisma.activityLog.create({ data: { workspaceId, actorId: access.userId, entityType: 'task', entityId: taskId, action: 'deleted', metadata: { title: task.title } } });
   await prisma.task.delete({ where: { id: taskId } });
+  await prisma.yDocument.deleteMany({ where: { name: `task:${taskId}` } });
   return Response.json({ deleted: true });
 }
 

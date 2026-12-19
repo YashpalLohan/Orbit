@@ -62,3 +62,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .prose-teamflow > :first-child { margin-top: 0; }
 .prose-teamflow > :last-child { margin-bottom: 0; }
+.tiptap .collaboration-carets__caret { border-left: 1px solid currentColor; border-right: 1px solid currentColor; margin-left: -1px; margin-right: -1px; pointer-events: none; position: relative; word-break: normal; }
+.tiptap .collaboration-carets__label { border-radius: 5px 5px 5px 0; color: #111; font-size: 11px; font-style: normal; font-weight: 700; left: -1px; line-height: 1; padding: 4px 6px; position: absolute; top: -1.6em; user-select: none; white-space: nowrap; }

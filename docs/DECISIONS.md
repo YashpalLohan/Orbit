@@ -41,3 +41,10 @@
 - Join workspace and project rooms only after checking workspace membership and project ownership. Every task broadcast rechecks membership and write permission and reads the task from Postgres before emitting it.
 - Treat Socket.IO as a delivery and presence channel; the existing authenticated HTTP APIs remain the mutation source of truth. Clients broadcast after successful writes and refresh from Postgres after reconnect.
 - Disconnect sockets when their short-lived ticket expires; clients request a fresh ticket and reconnect with Socket.IO backoff.
+
+## Phase 8
+
+- Store task description updates as Yjs state in `YDocument` and mirror the snapshot into `Task.descriptionYDoc`; debounce writes to Postgres and flush on room eviction and service shutdown.
+- Use the y-websocket wire protocol with the WebSocket upgrade handler attached to the same HTTP server as Express and Socket.IO. Yjs merges concurrent edits; task membership and the shared `task:write` permission are checked before document access.
+- Keep a browser IndexedDB copy of each task document so edits made while Render is asleep survive refreshes and replay when the provider reconnects. The in-memory provider also uses exponential reconnect backoff.
+- VIEWER members may receive document state but the server closes the connection if they send a document update; presence awareness remains per Yjs room.

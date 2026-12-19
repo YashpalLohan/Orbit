@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { io, type Socket } from 'socket.io-client';
-import { Check, ChevronDown, Circle, Columns3, List, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Circle, Columns3, FileText, List, Plus, Search, Trash2 } from 'lucide-react';
 import { positionBetween, type ClientToServerEvents, type ProjectPresence, type ServerToClientEvents, type Status } from '@teamflow/shared';
 import { AvatarStack, Badge, Button, Card, Input } from '@/components/ui';
 import { KanbanBoard } from '@/components/kanban-board';
@@ -13,8 +14,9 @@ type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 export type Task = { id: string; title: string; status: Status; priority: Priority; assigneeId: string | null; dueDate: Date | string | null; parentId: string | null; position: string; assignee: { id: string; name: string | null; email: string | null } | null; subtasks: Array<{ id: string; title: string; status: Status; position: string }>; _count: { comments: number } };
 type Member = { id: string; name: string | null; email: string | null };
 const statuses: Status[] = ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
+const CollaborativeDescription = dynamic(() => import('@/components/collaborative-description').then((module) => module.CollaborativeDescription), { ssr: false, loading: () => <div className="mt-3 h-32 animate-pulse rounded-2xl bg-cream-dark"/> });
 
-export function TaskList({ workspaceId, projectId, initialTasks, members, canWrite }: { workspaceId: string; projectId: string; initialTasks: Task[]; members: Member[]; canWrite: boolean }) {
+export function TaskList({ workspaceId, projectId, initialTasks, members, canWrite, userName }: { workspaceId: string; projectId: string; initialTasks: Task[]; members: Member[]; canWrite: boolean; userName: string }) {
   const router = useRouter();
   const [tasks, setTasks] = useState(initialTasks);
   const [query, setQuery] = useState('');
@@ -22,6 +24,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<'list' | 'board'>('list');
+  const [descriptionTaskId, setDescriptionTaskId] = useState<string | null>(null);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting'>('connecting');
   const [presence, setPresence] = useState<ProjectPresence | null>(null);
   const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
@@ -145,6 +148,8 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><button type="button" disabled={!canWrite} onClick={() => update(task, { status: task.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default">{task.status === 'DONE' ? <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink"><Check size={13}/></span> : <Circle size={19} className="shrink-0 text-muted"/>}<span className={task.status === 'DONE' ? 'truncate text-sm text-muted line-through' : 'truncate text-sm font-semibold'}>{task.title}</span></button>
         <div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-0"><Badge variant={task.priority === 'URGENT' || task.priority === 'HIGH' ? 'coral' : task.priority === 'MEDIUM' ? 'amber' : 'outline'}>{task.priority}</Badge><select aria-label={`Status for ${task.title}`} disabled={!canWrite} value={task.status} onChange={(event) => update(task, { status: event.target.value })} className="h-8 rounded-full border border-line bg-cream px-2.5 text-xs font-semibold"><option value="BACKLOG">Backlog</option><option value="TODO">To do</option><option value="IN_PROGRESS">In progress</option><option value="IN_REVIEW">In review</option><option value="DONE">Done</option></select><select aria-label={`Priority for ${task.title}`} disabled={!canWrite} value={task.priority} onChange={(event) => update(task, { priority: event.target.value })} className="h-8 max-w-32 rounded-full border border-line bg-cream px-2 text-xs"><option value="LOW">Low priority</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></select><select aria-label={`Assignee for ${task.title}`} disabled={!canWrite} value={task.assigneeId ?? ''} onChange={(event) => update(task, { assigneeId: event.target.value || null })} className="h-8 max-w-36 rounded-full border border-line bg-cream px-2 text-xs"><option value="">Unassigned</option>{members.map((member) => <option key={member.id} value={member.id}>{member.name ?? member.email}</option>)}</select><input type="date" aria-label={`Due date for ${task.title}`} disabled={!canWrite} value={task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : ''} onChange={(event) => update(task, { dueDate: event.target.value ? new Date(`${event.target.value}T12:00:00.000Z`).toISOString() : null })} className="h-8 max-w-36 rounded-full border border-line bg-cream px-2 text-xs"/>{canWrite ? <button type="button" onClick={() => remove(task)} aria-label={`Delete ${task.title}`} className="rounded-full p-2 text-muted hover:bg-coral/10 hover:text-coral"><Trash2 size={15}/></button> : null}</div>
       </div>
+      <button type="button" onClick={() => setDescriptionTaskId((current) => current === task.id ? null : task.id)} aria-expanded={descriptionTaskId === task.id} className="mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-cream-dark hover:text-ink"><FileText size={13}/>{descriptionTaskId === task.id ? 'Hide description' : 'Description'}</button>
+      {descriptionTaskId === task.id ? <CollaborativeDescription key={task.id} taskId={task.id} workspaceId={workspaceId} projectId={projectId} userName={userName} readOnly={!canWrite}/> : null}
       <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:ml-8">{task.subtasks.map((subtask) => <button key={subtask.id} disabled={!canWrite} type="button" onClick={() => update({ ...task, id: subtask.id, title: subtask.title, status: subtask.status, parentId: task.id, subtasks: [], assignee: null, assigneeId: null, priority: task.priority, dueDate: null, position: subtask.position, _count: { comments: 0 } }, { status: subtask.status === 'DONE' ? 'TODO' : 'DONE' })} className="flex items-center gap-2 text-left text-xs text-body"><span className="flex size-4 items-center justify-center rounded-full border border-line">{subtask.status === 'DONE' ? <Check size={11} className="text-lime-hover"/> : null}</span><span className={subtask.status === 'DONE' ? 'line-through text-muted' : ''}>{subtask.title}</span></button>)}{canWrite ? <form onSubmit={(event) => create(event, task.id)} className="flex gap-2"><Input name="title" placeholder="Add a subtask" minLength={2} maxLength={160} required className="h-9 text-xs" aria-label={`New subtask for ${task.title}`}/><Button size="sm" variant="secondary"><Plus size={14}/>Subtask</Button></form> : null}</div>
     </Card>)}{filtered.length === 0 ? <Card className="p-8 text-center"><p className="font-semibold">No tasks match that view.</p><p className="mt-1 text-sm text-muted">Try a different search or status.</p></Card> : null}</div>}
   </section>;

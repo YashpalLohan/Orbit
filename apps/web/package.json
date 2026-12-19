@@ -28,6 +28,10 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@teamflow/db": "workspace:*",
     "@teamflow/shared": "workspace:*",
+    "@tiptap/extension-collaboration": "^3.35.3",
+    "@tiptap/extension-collaboration-caret": "3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "bcryptjs": "^3.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -39,7 +43,10 @@
     "react-day-picker": "^9.7.0",
     "react-dom": "^19.0.0",
     "socket.io-client": "^4.8.4",
-    "tailwind-merge": "^3.0.2"
+    "tailwind-merge": "^3.0.2",
+    "y-indexeddb": "^9.0.12",
+    "y-websocket": "^3.1.0",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.1",

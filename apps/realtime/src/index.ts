@@ -5,6 +5,7 @@ import { decode } from '@auth/core/jwt';
 import { Server, type Socket } from 'socket.io';
 import { prisma } from '@teamflow/db';
 import { can, projectJoinSchema, taskSyncSchema, type ClientToServerEvents, type InterServerEvents, type ProjectPresence, type ServerToClientEvents, type SocketData } from '@teamflow/shared';
+import { attachYjsServer, removeYjsDocument } from './yjs-server.js';
 
 const app = express();
 const httpServer = createServer(app);
@@ -18,6 +19,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents, InterServerEve
 });
 
 app.get(['/health', '/api/health'], (_request, response) => response.json({ status: 'ok', service: 'teamflow-realtime' }));
+const closeYjsServer = attachYjsServer(httpServer);
 
 io.use(async (socket, next) => {
   if (!authSecret) return next(new Error('Authentication is not configured.'));
@@ -82,7 +84,10 @@ io.on('connection', (socket) => {
     const membership = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId: parsed.data.workspaceId, userId: socket.data.userId } }, select: { role: true } });
     if (!membership || !can(membership.role, 'task:write')) return;
     const recentDelete = await prisma.activityLog.findFirst({ where: { workspaceId: parsed.data.workspaceId, actorId: socket.data.userId, entityType: 'task', entityId: parsed.data.taskId, action: 'deleted', createdAt: { gte: new Date(Date.now() - 60_000) } }, select: { id: true } });
-    if (recentDelete) io.to(`project:${parsed.data.projectId}`).emit('task:removed', { projectId: parsed.data.projectId, taskId: parsed.data.taskId });
+    if (recentDelete) {
+      await removeYjsDocument(parsed.data.taskId);
+      io.to(`project:${parsed.data.projectId}`).emit('task:removed', { projectId: parsed.data.projectId, taskId: parsed.data.taskId });
+    }
   });
 
   socket.on('disconnect', () => {
@@ -111,3 +116,7 @@ async function getPresence(projectId: string): Promise<ProjectPresence> {
 }
 
 httpServer.listen(port, () => console.info(`TeamFlow realtime service listening on ${port}`));
+
+process.once('SIGTERM', () => {
+  void closeYjsServer().then(() => new Promise<void>((resolve) => io.close(() => resolve()))).then(() => prisma.$disconnect());
+});
