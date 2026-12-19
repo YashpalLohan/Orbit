@@ -2,6 +2,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes rise { from { transform: scaleY(.35); transform-origin: bottom; opacity: .4; } to { transform: scaleY(1); transform-origin: bottom; opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
 @theme inline {
   --color-cream: var(--background);
   --color-paper: var(--surface);
@@ -55,3 +59,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.prose-teamflow > :first-child { margin-top: 0; }
+.prose-teamflow > :last-child { margin-bottom: 0; }

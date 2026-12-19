@@ -7,6 +7,7 @@
     "lint": "eslint apps/web apps/realtime packages/shared packages/db/prisma/seed.ts",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @teamflow/web test:e2e",
     "build": "pnpm -r build",
     "db:generate": "pnpm --filter @teamflow/db db:generate",
     "db:migrate": "pnpm --filter @teamflow/db db:migrate",

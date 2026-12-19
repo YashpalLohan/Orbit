@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next';
+import createMDX from '@next/mdx';
 
-const config: NextConfig = {};
-export default config;
+const withMDX = createMDX({ extension: /\.mdx?$/ });
+const config: NextConfig = { pageExtensions: ['ts', 'tsx', 'md', 'mdx'] };
+export default withMDX(config);

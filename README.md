@@ -28,8 +28,8 @@ Database variables are documented in the root and package-specific `.env.example
 
 ## Checks
 
-`pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` run the workspace checks. CI runs the same four commands on pushes to `main` and pull requests.
+`pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` run the workspace checks. `pnpm test:e2e` runs the marketing browser checks; install Chromium once with `pnpm --filter @teamflow/web exec playwright install chromium`. CI runs lint, typecheck, unit tests, the browser suite, and build on pushes to `main` and pull requests.
 
-## Current phase
+## Current progress
 
-Phase 1 establishes the monorepo, local PostgreSQL service, CI, initial database model, initial migration, and repeatable demo seed. The app entry points are intentionally minimal until their planned phases.
+Phases 1–3 establish the monorepo and database foundation, the shared design system, and the public marketing experience. The marketing routes are statically rendered; account forms and pricing remain previews while their application and billing integrations are implemented in later phases.

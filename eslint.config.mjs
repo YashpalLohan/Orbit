@@ -9,5 +9,5 @@ export default defineConfig([
     rules: { '@next/next/no-html-link-for-pages': 'off' },
     settings: { react: { version: '19.0' } },
   },
-  globalIgnores(['.next/**', 'node_modules/**', 'packages/db/generated/**']),
+  globalIgnores(['**/.next/**', '**/node_modules/**', '**/test-results/**', '**/playwright-report/**', 'packages/db/generated/**']),
 ]);
