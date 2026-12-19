@@ -1,0 +1,23 @@
+{
+  "name": "teamflow",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @teamflow/web --filter @teamflow/realtime dev",
+    "lint": "eslint apps/web apps/realtime packages/shared packages/db/prisma/seed.ts",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "db:generate": "pnpm --filter @teamflow/db db:generate",
+    "db:migrate": "pnpm --filter @teamflow/db db:migrate",
+    "db:seed": "pnpm --filter @teamflow/db db:seed",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "eslint": "^9.22.0",
+    "eslint-config-next": "^15.3.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3"
+  }
+}
