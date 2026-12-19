@@ -2,6 +2,7 @@
   "name": "@teamflow/db",
   "private": true,
   "version": "0.1.0",
+  "exports": { ".": "./src/index.ts" },
   "scripts": { "db:generate": "prisma generate", "db:migrate": "prisma migrate deploy", "db:migrate:dev": "prisma migrate dev", "db:seed": "prisma db seed", "lint": "eslint prisma/seed.ts", "typecheck": "tsc --noEmit", "test": "vitest run --passWithNoTests", "build": "prisma generate" },
   "prisma": { "seed": "tsx prisma/seed.ts" },
   "dependencies": { "@prisma/client": "^6.5.0" },

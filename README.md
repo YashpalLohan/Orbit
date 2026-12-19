@@ -13,7 +13,7 @@ Requirements: Node.js 22+, pnpm 11+, and Docker Compose.
 5. Create the demo data with `pnpm db:seed`.
 6. Run the apps with `pnpm dev` (web at port 3000, realtime at port 4001).
 
-The demo seed creates three synthetic users, the Northstar Studio workspace, two projects, and 40 tasks. Sign-in and the functional product features are built in later phases.
+The demo seed creates three synthetic users, the Northstar Studio workspace, two projects, and 40 tasks. Configure `AUTH_SECRET` and optional OAuth credentials from `apps/web/.env.example` to enable sign-in. Email/password registration is available from the signup page.
 
 ## Workspace layout
 
@@ -24,7 +24,7 @@ The demo seed creates three synthetic users, the Northstar Studio workspace, two
 
 ## Environment
 
-Database variables are documented in the root and package-specific `.env.example` files. The app examples reserve names for OAuth, realtime, R2, and optional Resend credentials; those integrations are added in later phases. Never commit populated `.env` files.
+Database variables are documented in the root and package-specific `.env.example` files. Set `AUTH_SECRET` to a long random secret; configure `AUTH_GITHUB_ID`/`AUTH_GITHUB_SECRET` and `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET` to enable those providers. OAuth buttons appear only when provider credentials are present. Never commit populated `.env` files.
 
 ## Checks
 
@@ -32,4 +32,4 @@ Database variables are documented in the root and package-specific `.env.example
 
 ## Current progress
 
-Phases 1–3 establish the monorepo and database foundation, the shared design system, and the public marketing experience. The marketing routes are statically rendered; account forms and pricing remain previews while their application and billing integrations are implemented in later phases.
+Phases 1–3 established the monorepo and database foundation, shared design system, and public marketing experience. Phase 4 adds JWT sessions, credentials/OAuth sign-in, workspace-scoped APIs, role checks, invites, and team membership. Pricing remains UI-only; payment processing is intentionally not included.

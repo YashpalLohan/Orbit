@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./permissions": "./src/permissions.ts", "./schemas": "./src/schemas.ts" },
   "scripts": { "lint": "eslint .", "typecheck": "tsc --noEmit", "test": "vitest run --passWithNoTests", "build": "tsc -p tsconfig.json" },
   "dependencies": { "zod": "^3.24.2" },
   "devDependencies": { "typescript": "^5.8.3", "vitest": "^3.0.8" }

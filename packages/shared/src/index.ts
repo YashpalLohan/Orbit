@@ -1,1 +1,2 @@
-export const packageName = '@teamflow/shared';
+export * from './permissions';
+export * from './schemas';
