@@ -61,3 +61,10 @@
 - Uploads go directly from the browser to Cloudflare R2 with five-minute signed PUT URLs. The web app stores only metadata in Postgres and issues short-lived signed GET URLs after checking task membership.
 - Restrict files to JPEG, PNG, GIF, WebP, PDF, plain text, and CSV, with a 10 MiB maximum. Validate ownership metadata, actual object size, content type, and file signature when the client confirms an upload.
 - Workspace members with `attachment:write` may upload and delete files; all task readers may preview/download. A failed confirm can leave an untracked object, so configure an R2 lifecycle rule to remove unfinished uploads after one day.
+
+## Phase 11
+
+- Compute analytics from workspace-scoped Prisma aggregates and activity records, with a 7, 30, or 90 day range. Project analytics further scopes tasks and completion events to the selected project.
+- Record completions from task update activity entries that include `status: DONE`; reopenings and later completions count as separate completion events. Average cycle time measures task creation to each completion event.
+- Exclude completed tasks from the current workload chart; show unassigned open tasks as a separate bucket. Subtasks are excluded from top-level status, workload, and overdue totals to avoid double counting.
+- Use Recharts with the TeamFlow palette and compact rounded bars; keep charts dynamically data-driven with loading and error states.
