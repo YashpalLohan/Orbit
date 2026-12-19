@@ -16,6 +16,11 @@ export const createTeamSchema = z.object({
   name: z.string().trim().min(2).max(60),
   userIds: z.array(z.string().min(1)).max(100).refine((items) => new Set(items).size === items.length, 'Choose each teammate once.').default([]),
 });
+export const projectInputSchema = z.object({ name: z.string().trim().min(2).max(80), key: z.string().trim().min(2).max(8).regex(/^[A-Za-z0-9]+$/).optional(), description: z.string().trim().max(2000).optional(), teamId: z.string().min(1).nullable().optional() });
+export const taskStatusSchema = z.enum(['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE']);
+export const prioritySchema = z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']);
+export const taskInputSchema = z.object({ title: z.string().trim().min(2).max(160), status: taskStatusSchema.optional(), priority: prioritySchema.optional(), assigneeId: z.string().min(1).nullable().optional(), dueDate: z.string().datetime().nullable().optional(), parentId: z.string().min(1).nullable().optional() });
+export const taskUpdateSchema = taskInputSchema.partial();
 export const apiErrorSchema = z.object({ error: z.object({ code: z.string(), message: z.string(), details: z.record(z.string(), z.array(z.string())).optional() }) });
 
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;

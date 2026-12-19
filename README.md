@@ -32,4 +32,4 @@ Database variables are documented in the root and package-specific `.env.example
 
 ## Current progress
 
-Phases 1–3 established the monorepo and database foundation, shared design system, and public marketing experience. Phase 4 adds JWT sessions, credentials/OAuth sign-in, workspace-scoped APIs, role checks, invites, and team membership. Pricing remains UI-only; payment processing is intentionally not included.
+Phases 1–3 established the monorepo and database foundation, shared design system, and public marketing experience. Phase 4 adds JWT sessions, credentials/OAuth sign-in, workspace-scoped APIs, role checks, invites, and team membership. Phase 5 adds the authenticated workspace shell, project CRUD/archive, task CRUD, assignment, status/priority/due date fields, filters/search, and one-level subtasks. Pricing remains UI-only; payment processing is intentionally not included.

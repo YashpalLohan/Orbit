@@ -54,3 +54,4 @@ export async function POST(request: Request, { params }: RouteContext) {
   });
   return Response.json({ team }, { status: 201 });
 }
+

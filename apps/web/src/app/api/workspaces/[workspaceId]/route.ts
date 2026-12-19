@@ -44,3 +44,4 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   const workspace = await prisma.workspace.update({ where: { id: workspaceId }, data: { name: parsed.data.name, slug } });
   return Response.json({ workspace });
 }
+

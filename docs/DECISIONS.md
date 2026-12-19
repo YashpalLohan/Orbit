@@ -21,3 +21,10 @@
 - Return 404 for workspace resources when the requester is not a member, avoiding workspace-existence leaks. Every workspace read/write checks membership and the shared role matrix.
 - OWNER alone can grant ADMIN or change workspace settings; ADMIN can manage members at MEMBER/VIEWER level and teams. Workspace deletion and transfer are deferred until their UX and data-retention rules are defined.
 - Apply small in-memory rate limits to auth and write endpoints; limits reset on process restart and are suitable for this single-instance free-tier deployment.
+
+## Phase 5
+
+- Keep task descriptions for the collaborative editor phase in the Yjs byte field rather than introduce a second plain-text source of truth.
+- Project archive toggles the existing `Project.status`; it does not delete tasks. Task deletion remains explicit and cascades its subtasks through the Prisma relation.
+- Search and status filters are immediately responsive over the authorized project task set; the API also supports bounded title search and status filtering for later paginated views.
+- Subtasks are restricted server-side to one child level. Project teams supply the assignee choices; workspace membership is rechecked on every assignment write.

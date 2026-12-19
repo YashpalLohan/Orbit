@@ -45,3 +45,4 @@ export async function POST(request: Request, { params }: RouteContext) {
   const origin = process.env.AUTH_URL ?? new URL(request.url).origin;
   return Response.json({ invite, url: `${origin}/invite/${rawToken}` }, { status: 201 });
 }
+

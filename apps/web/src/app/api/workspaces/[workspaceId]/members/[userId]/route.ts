@@ -30,3 +30,4 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   });
   return Response.json({ member });
 }
+
