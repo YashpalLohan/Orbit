@@ -9,6 +9,7 @@ import {
   MoreHorizontal, PencilLine, ShieldCheck, Sparkles, Users, Workflow, X,
 } from 'lucide-react';
 import { Avatar, Badge, Button, Card } from '@/components/ui';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const links = [
   { label: 'Home', href: '/' },
@@ -40,10 +41,11 @@ export function MarketingNav() {
         })}
       </nav>
       <div className="hidden items-center gap-3 lg:flex">
+        <ThemeToggle />
         <button className="flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-xs font-semibold text-body transition hover:bg-cream-dark" aria-label="Language: English"><Globe2 size={15} />EN<ChevronDown size={13} /></button>
         <Link href="/login"><Button size="sm" className="px-5"><span className="flex size-5 items-center justify-center rounded-full border border-white/25"><Users size={12} /></span>My Account</Button></Link>
       </div>
-      <button aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex size-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-cream-dark lg:hidden">{open ? <X size={19} /> : <Menu size={19} />}</button>
+      <div className="flex items-center gap-2 lg:hidden"><ThemeToggle/><button aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex size-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-cream-dark">{open ? <X size={19} /> : <Menu size={19} />}</button></div>
     </div>
     <div className={'grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 lg:hidden ' + (open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
       <nav aria-label="Mobile navigation" className="min-h-0 px-4 sm:px-7"><div className="border-t border-line py-3">{links.map((item) => <Link key={item.href} onClick={() => setOpen(false)} href={item.href} className={'flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold ' + (path === item.href ? 'bg-cream-dark text-ink' : 'text-body')}>{item.label}<ArrowUpRight size={14} /></Link>)}<div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3"><Link href="/login" onClick={() => setOpen(false)}><Button className="w-full">Log in</Button></Link><Link href="/signup" onClick={() => setOpen(false)}><Button variant="secondary" className="w-full">Get started</Button></Link></div></div></nav>

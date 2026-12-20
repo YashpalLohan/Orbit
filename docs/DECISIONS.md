@@ -68,3 +68,11 @@
 - Record completions from task update activity entries that include `status: DONE`; reopenings and later completions count as separate completion events. Average cycle time measures task creation to each completion event.
 - Exclude completed tasks from the current workload chart; show unassigned open tasks as a separate bucket. Subtasks are excluded from top-level status, workload, and overdue totals to avoid double counting.
 - Use Recharts with the TeamFlow palette and compact rounded bars; keep charts dynamically data-driven with loading and error states.
+
+## Phase 12
+
+- Use `cmdk` for the command palette and query only workspace projects and top-level tasks for which the signed-in user has a membership. Open it with `/` or Cmd/Ctrl+K, and preserve keyboard selection and Escape dismissal.
+- Persist the light/dark choice in local storage and default to the operating-system preference. A small pre-hydration script applies the saved theme to prevent a flash; CSS variables keep both modes in the warm palette.
+- Set CSP and browser security headers in Next config. Allow inline scripts for Next’s inline payload and theme bootstrap; allow `unsafe-eval` only in development. Keep image and connection sources restricted to HTTPS and websocket endpoints.
+- Run CI against an ephemeral PostgreSQL service, apply Prisma migrations, start the realtime service alongside Next, and exercise signup, task/comment flows, realtime updates, keyboard drag, search, theme switching, and a simulated signed-upload exchange.
+- Run the realtime production entry through `tsx` so Node can execute the TypeScript workspace package exports as configured; keep its separate build step as a compile check.

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: teamflow-realtime
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @teamflow/db db:generate && pnpm --filter @teamflow/shared build && pnpm --filter @teamflow/realtime build
+    startCommand: pnpm --filter @teamflow/realtime start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
