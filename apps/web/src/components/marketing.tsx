@@ -73,7 +73,7 @@ export function HeroIllustration() {
       <path d="M547 185l4 9 11 1-9 6 2 11-9-6-9 5 3-10-8-7 11 1z" fill="#f2674a" />
     </svg>
     <Card className="absolute left-[5%] top-[4%] flex w-[224px] items-center gap-3 rounded-[20px] border-0 p-3.5 shadow-[0_14px_38px_rgba(17,17,17,0.09)] animate-[float_7s_ease-in-out_infinite] sm:left-[6%] sm:w-[242px]">
-      <Avatar name="Sarah Chen" tone="amber" className="size-14" /><div className="min-w-0"><p className="text-[13px] font-bold text-ink">Great progress! 🎉</p><p className="mt-1 text-xs font-semibold text-body">Sarah</p><p className="text-[11px] text-muted">Designer</p></div><Workflow size={16} className="ml-auto text-coral" />
+      <Avatar name="Sarah Chen" tone="amber" className="size-14" /><div className="min-w-0"><p className="text-[13px] font-bold text-ink">Great progress!</p><p className="mt-1 text-xs font-semibold text-body">Sarah</p><p className="text-[11px] text-muted">Designer</p></div><Workflow size={16} className="ml-auto text-coral" />
     </Card>
     <Card className="absolute right-[1%] top-[22%] w-[min(90%,350px)] rounded-[22px] border-0 p-4 shadow-[0_16px_45px_rgba(17,17,17,0.1)] animate-[float_8s_ease-in-out_infinite] sm:right-[0%] sm:w-[368px] sm:p-5">
       <div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-xl bg-coral text-white"><CalendarDays size={18} /></span><div><p className="text-sm font-bold text-ink">Website Redesign</p><p className="text-[11px] text-muted">Sprint 04 · 8 tasks</p></div><MoreHorizontal size={18} className="ml-auto text-muted" /></div>
