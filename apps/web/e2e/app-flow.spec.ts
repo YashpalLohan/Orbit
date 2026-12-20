@@ -81,6 +81,10 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   const isDark = await page.locator('html').evaluate((node) => node.classList.contains('dark'));
   if (!isDark) await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByRole('button', { name: 'Open command search' }).click();
+  const darkPalette = page.getByRole('dialog', { name: 'TeamFlow command palette' });
+  await expect(darkPalette).toHaveCSS('background-color', 'rgb(30, 28, 23)');
+  await page.getByRole('button', { name: 'Close command search' }).click();
 });
 
 test('settings opens, shows account and appearance, and toggles theme', async ({ page }) => {

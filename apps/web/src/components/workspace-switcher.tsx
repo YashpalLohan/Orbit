@@ -13,7 +13,7 @@ export function WorkspaceSwitcher({ workspaces, compact = false }: { workspaces:
   const pathWorkspaceId = pathname.match(/^\/app\/workspaces\/([^/]+)/)?.[1];
   const current = workspaces.find(({ id }) => id === pathWorkspaceId) ?? workspaces[0];
   return <details ref={details} aria-label="Workspace switcher" className={`group relative ${compact ? '' : 'w-full'}`}>
-    <summary aria-label={`Choose workspace, current ${current?.name ?? 'none'}`} className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl bg-paper text-sm font-semibold shadow-sm outline-none transition hover:bg-white focus-visible:ring-2 focus-visible:ring-lime [&::-webkit-details-marker]:hidden ${compact ? 'max-w-[35vw] border border-line px-3 py-1.5 text-xs' : 'mt-2 px-3 py-2.5'}`}>
+    <summary aria-label={`Choose workspace, current ${current?.name ?? 'none'}`} className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl bg-cream-dark text-ink text-sm font-semibold shadow-sm outline-none transition hover:bg-paper focus-visible:ring-2 focus-visible:ring-lime [&::-webkit-details-marker]:hidden ${compact ? 'max-w-[35vw] border border-line px-3 py-1.5 text-xs' : 'mt-2 px-3 py-2.5'}`}>
       <span className="truncate">{current?.name ?? 'Choose workspace'}</span><ChevronDown size={14} className="shrink-0 transition group-open:rotate-180"/>
     </summary>
     <nav aria-label="Available workspaces" className="absolute left-0 top-[calc(100%+0.5rem)] z-40 max-h-72 w-full min-w-56 overflow-y-auto rounded-2xl border border-line bg-paper p-2 shadow-soft">

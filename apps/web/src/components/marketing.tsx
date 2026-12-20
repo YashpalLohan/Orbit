@@ -21,7 +21,7 @@ const links = [
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return <Link href="/" className={'group flex shrink-0 items-center gap-2.5 font-display text-[19px] font-extrabold tracking-[-0.045em] ' + (dark ? 'text-white' : 'text-ink')}>
-    <span className="flex size-9 items-center justify-center rounded-[11px] bg-ink text-white shadow-sm transition group-hover:-rotate-3"><Check size={19} strokeWidth={3.1} /></span>
+    <span className="flex size-9 items-center justify-center rounded-[11px] bg-[#111111] text-white shadow-sm transition group-hover:-rotate-3 dark:bg-[#f8f5ee] dark:text-[#14130f]"><Check size={19} strokeWidth={3.1} /></span>
     TeamFlow
   </Link>;
 }
@@ -29,7 +29,7 @@ export function Brand({ dark = false }: { dark?: boolean }) {
 export function MarketingNav() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  return <header className="relative z-40 mx-auto mt-4 w-[calc(100%-2rem)] max-w-[1420px] rounded-[24px] border border-white/80 bg-paper/95 shadow-[0_8px_28px_rgba(17,17,17,0.045)] backdrop-blur-xl sm:mt-5 sm:w-[calc(100%-3rem)]">
+  return <header className="relative z-40 mx-auto mt-4 w-[calc(100%-2rem)] max-w-[1420px] rounded-[24px] border border-white/80 bg-paper/95 dark:border-line shadow-[0_8px_28px_rgba(17,17,17,0.045)] backdrop-blur-xl sm:mt-5 sm:w-[calc(100%-3rem)]">
     <div className="flex h-[68px] items-center justify-between gap-5 px-4 sm:px-7">
       <Brand />
       <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
@@ -110,5 +110,5 @@ export function TrustStrip() {
 export const marketingIcons = { ClipboardCheck, LayoutDashboard, Workflow, MessageCircle, Command, ShieldCheck, PencilLine, Users, Bell };
 
 export function MarketingCTA({ compact = false }: { compact?: boolean }) {
-  return <section className="px-5 py-14 sm:px-8 sm:py-20"><div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-ink px-6 py-10 text-white sm:px-12 sm:py-14"><span className="absolute -right-12 -top-20 size-64 rounded-full border-[34px] border-lime/20" /><span className="absolute -bottom-20 right-1/3 size-48 rounded-full border-[22px] border-coral/20" /><div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center"><div className="max-w-2xl"><Badge variant="lime" className="bg-lime/15 text-lime"><Sparkles size={13} />Make work flow</Badge><h2 className="mt-4 font-display text-3xl font-extrabold tracking-[-0.04em] sm:text-5xl">A calmer way to get great work done.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-base">Bring your people, projects, and plans together. Start with a workspace that feels ready for your team.</p></div><Link href="/signup"><Button size={compact ? 'md' : 'lg'} className="shrink-0 bg-lime text-ink hover:bg-lime-hover">Get started free <span className="flex size-7 items-center justify-center rounded-full bg-ink text-lime"><ArrowRight size={16} /></span></Button></Link></div></div></section>;
+  return <section className="px-5 py-14 sm:px-8 sm:py-20"><div data-testid="marketing-cta-panel" className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#111111] px-6 py-10 text-white sm:px-12 sm:py-14 dark:bg-[#1e1c17] dark:text-[#f8f5ee]"><span className="absolute -right-12 -top-20 size-64 rounded-full border-[34px] border-lime/20" /><span className="absolute -bottom-20 right-1/3 size-48 rounded-full border-[22px] border-coral/20" /><div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center"><div className="max-w-2xl"><Badge variant="lime" className="bg-lime/15 text-lime"><Sparkles size={13} />Make work flow</Badge><h2 className="mt-4 font-display text-3xl font-extrabold tracking-[-0.04em] sm:text-5xl">A calmer way to get great work done.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-white/70 sm:text-base dark:text-[#ded8cb]">Bring your people, projects, and plans together. Start with a workspace that feels ready for your team.</p></div><Link href="/signup"><Button size={compact ? 'md' : 'lg'} className="shrink-0 bg-lime text-[#263506] hover:bg-lime-hover">Get started free <span className="flex size-7 items-center justify-center rounded-full bg-[#111111] text-lime dark:bg-[#14130f]"><ArrowRight size={16} /></span></Button></Link></div></div></section>;
 }

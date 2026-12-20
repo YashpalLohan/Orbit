@@ -38,3 +38,24 @@ test('public pages and sample MDX articles render', async ({ page }) => {
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
   }
 });
+
+test('dark theme keeps featured pricing and primary buttons readable', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/pricing');
+  const initiallyDark = await page.locator('html').evaluate((node) => node.classList.contains('dark'));
+  if (!initiallyDark) await page.getByRole('button', { name: 'Switch to dark mode' }).first().click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  const featuredPlan = page.getByTestId('featured-plan');
+  await expect(featuredPlan).toHaveCSS('background-color', 'rgb(41, 38, 31)');
+  await expect(featuredPlan).toHaveCSS('color', 'rgb(248, 245, 238)');
+  const primaryButton = featuredPlan.getByRole('button', { name: /Try Pro free/ });
+  await expect(primaryButton).toHaveCSS('background-color', 'rgb(164, 214, 31)');
+  await expect(primaryButton).toHaveCSS('color', 'rgb(38, 53, 6)');
+  await expect(page.getByRole('button', { name: 'My Account' })).toHaveCSS('background-color', 'rgb(164, 214, 31)');
+  await expect(page.getByTestId('marketing-cta-panel')).toHaveCSS('background-color', 'rgb(30, 28, 23)');
+  await page.goto('/signup');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  const authPromo = page.getByTestId('auth-promo-panel');
+  await expect(authPromo).toHaveCSS('background-color', 'rgb(30, 28, 23)');
+  await expect(authPromo).toHaveCSS('color', 'rgb(248, 245, 238)');
+});

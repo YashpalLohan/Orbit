@@ -16,11 +16,11 @@ import { cn } from '@/lib/cn';
 const buttonStyles = cva('inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/30 disabled:pointer-events-none disabled:opacity-45', {
   variants: {
     variant: {
-      primary: 'bg-ink text-white shadow-sm hover:-translate-y-px hover:shadow-soft',
+      primary: 'bg-ink text-white shadow-sm hover:-translate-y-px hover:shadow-soft dark:bg-lime dark:text-[#172006] dark:hover:bg-lime-hover',
       secondary: 'border border-line bg-paper text-ink hover:-translate-y-px hover:bg-cream-dark',
       ghost: 'text-body hover:bg-cream-dark hover:text-ink',
       danger: 'bg-coral text-white hover:bg-[#dd553a]',
-      lime: 'bg-lime text-ink hover:bg-lime-hover',
+      lime: 'bg-lime text-[#263506] hover:bg-lime-hover',
     },
     size: { sm: 'min-h-9 px-4 text-xs', md: 'min-h-11 px-5 text-sm', lg: 'min-h-13 px-6 text-base' },
   },
@@ -84,13 +84,13 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({ children, className }: { children: ReactNode; className?: string }) {
-  return <DialogPrimitive.Portal><DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out" /><DialogPrimitive.Content className={cn('fixed left-1/2 top-1/2 z-50 w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-paper p-6 shadow-soft focus:outline-none', className)}>{children}<DialogPrimitive.Close aria-label="Close dialog" className="absolute right-4 top-4 rounded-full p-2 text-muted hover:bg-cream-dark hover:text-ink"><X size={17} /></DialogPrimitive.Close></DialogPrimitive.Content></DialogPrimitive.Portal>;
+  return <DialogPrimitive.Portal><DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/35 backdrop-blur-[2px] dark:bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out" /><DialogPrimitive.Content className={cn('fixed left-1/2 top-1/2 z-50 w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-paper p-6 shadow-soft focus:outline-none', className)}>{children}<DialogPrimitive.Close aria-label="Close dialog" className="absolute right-4 top-4 rounded-full p-2 text-muted hover:bg-cream-dark hover:text-ink"><X size={17} /></DialogPrimitive.Close></DialogPrimitive.Content></DialogPrimitive.Portal>;
 }
 export function DialogTitle({ children, className }: { children: ReactNode; className?: string }) { return <DialogPrimitive.Title className={cn('font-display text-xl font-bold tracking-tight text-ink', className)}>{children}</DialogPrimitive.Title>; }
 export function DialogDescription({ children, className }: { children: ReactNode; className?: string }) { return <DialogPrimitive.Description className={cn('mt-1 text-sm leading-6 text-muted', className)}>{children}</DialogPrimitive.Description>; }
 
 export function Drawer({ open, onOpenChange, children, side = 'right' }: { open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode; side?: 'left' | 'right' }) {
-  return <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}><DialogPrimitive.Portal><DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/30 backdrop-blur-[2px]" /><DialogPrimitive.Content className={cn('fixed inset-y-0 z-50 w-[min(92vw,28rem)] overflow-y-auto border-line bg-paper p-6 shadow-soft focus:outline-none', side === 'right' ? 'right-0 border-l' : 'left-0 border-r')}>
+  return <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}><DialogPrimitive.Portal><DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/30 backdrop-blur-[2px] dark:bg-black/60" /><DialogPrimitive.Content className={cn('fixed inset-y-0 z-50 w-[min(92vw,28rem)] overflow-y-auto border-line bg-paper p-6 shadow-soft focus:outline-none', side === 'right' ? 'right-0 border-l' : 'left-0 border-r')}>
     {children}<DialogPrimitive.Close aria-label="Close drawer" className="absolute right-4 top-4 rounded-full p-2 text-muted hover:bg-cream-dark"><X size={17} /></DialogPrimitive.Close>
   </DialogPrimitive.Content></DialogPrimitive.Portal></DialogPrimitive.Root>;
 }
@@ -109,7 +109,7 @@ export function TabsContent({ children, value, className }: { children: ReactNod
 
 export function TooltipProvider({ children }: { children: ReactNode }) { return <TooltipPrimitive.Provider delayDuration={250}>{children}</TooltipPrimitive.Provider>; }
 export function Tooltip({ children, content }: { children: ReactNode; content: string }) {
-  return <TooltipPrimitive.Root><TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger><TooltipPrimitive.Portal><TooltipPrimitive.Content sideOffset={7} className="z-50 rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-white shadow-soft">{content}<TooltipPrimitive.Arrow className="fill-ink" /></TooltipPrimitive.Content></TooltipPrimitive.Portal></TooltipPrimitive.Root>;
+  return <TooltipPrimitive.Root><TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger><TooltipPrimitive.Portal><TooltipPrimitive.Content sideOffset={7} className="z-50 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-medium text-white shadow-soft dark:bg-[#29261f] dark:text-[#f8f5ee]">{content}<TooltipPrimitive.Arrow className="fill-[#111111] dark:fill-[#29261f]" /></TooltipPrimitive.Content></TooltipPrimitive.Portal></TooltipPrimitive.Root>;
 }
 
 type ToastMessage = { id: number; title: string; description?: string };
@@ -126,7 +126,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 export function useToast() { return useContext(ToastContext); }
 export function Toast({ title, description, onClose }: { title: string; description?: string; onClose?: () => void }) {
-  return <div role="status" className="flex items-start justify-between gap-4 rounded-full bg-ink px-5 py-3 text-white shadow-soft"><div><p className="text-sm font-semibold">{title}</p>{description ? <p className="mt-0.5 text-xs text-white/70">{description}</p> : null}</div>{onClose ? <button aria-label="Dismiss notification" onClick={onClose} className="mt-0.5 text-white/70 hover:text-white"><X size={15} /></button> : null}</div>;
+  return <div role="status" className="flex items-start justify-between gap-4 rounded-full bg-[#111111] px-5 py-3 text-white shadow-soft dark:bg-[#29261f] dark:text-[#f8f5ee]"><div><p className="text-sm font-semibold">{title}</p>{description ? <p className="mt-0.5 text-xs text-white/70 dark:text-[#ded8cb]">{description}</p> : null}</div>{onClose ? <button aria-label="Dismiss notification" onClick={onClose} className="mt-0.5 text-white/70 hover:text-white"><X size={15} /></button> : null}</div>;
 }
 
 export function Skeleton({ className }: { className?: string }) { return <div aria-hidden="true" className={cn('animate-pulse rounded-xl bg-cream-dark', className)} />; }

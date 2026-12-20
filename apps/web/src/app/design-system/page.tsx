@@ -23,7 +23,7 @@ function Showcase() {
   return <div className="min-h-screen bg-cream text-ink transition-colors">
     <header className="sticky top-0 z-30 border-b border-line/80 bg-cream/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <a href="#top" className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight"><span className="flex size-9 items-center justify-center rounded-xl bg-ink text-white"><Check size={19} strokeWidth={3} /></span>TeamFlow <Badge variant="lime">UI kit</Badge></a>
+        <a href="#top" className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight"><span className="flex size-9 items-center justify-center rounded-xl bg-ink text-white dark:bg-lime dark:text-[#172006]"><Check size={19} strokeWidth={3} /></span>TeamFlow <Badge variant="lime">UI kit</Badge></a>
         <nav className="hidden gap-6 text-sm font-medium text-muted md:flex"><a href="#foundations" className="hover:text-ink">Foundations</a><a href="#components" className="hover:text-ink">Components</a><a href="#patterns" className="hover:text-ink">Patterns</a></nav>
         <Button variant="secondary" size="sm" onClick={toggleTheme}>{isDark ? 'Light mode' : 'Dark mode'}</Button>
       </div>
