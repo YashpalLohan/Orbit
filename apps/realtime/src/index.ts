@@ -56,7 +56,7 @@ io.on('connection', (socket) => {
   socket.on('direct-messages:read', async ({ messageIds }) => {
     if (!Array.isArray(messageIds) || messageIds.length > 100 || messageIds.some((id) => typeof id !== 'string' || id.length > 64)) return;
     const messages = await prisma.directMessage.findMany({ where: { id: { in: messageIds }, recipientId: socket.data.userId, readAt: { not: null } }, select: { id: true } });
-    if (messages.length) socket.to(`user:${socket.data.userId}`).emit('direct-messages:read', { messageIds: messages.map(({ id }) => id) });
+    if (messages.length) socket.to(`user:${socket.data.userId}`).emit('direct-messages:read', { messageIds: messages.map((message: { id: string }) => message.id) });
   });
   socket.on('comments:sync', async ({ workspaceId, projectId, commentId }) => {
     const membership = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: socket.data.userId } }, select: { role: true } });

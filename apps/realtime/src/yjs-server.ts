@@ -7,7 +7,7 @@ import * as syncProtocol from 'y-protocols/sync';
 import * as Y from 'yjs';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { decode } from '@auth/core/jwt';
-import { prisma } from '@teamflow/db';
+import { prisma, type Prisma } from '@teamflow/db';
 import { can } from '@teamflow/shared';
 
 const authSecret = process.env.AUTH_SECRET;
@@ -212,7 +212,7 @@ async function persistDocument(room: DocumentRoom) {
   delete room.persistTimer;
   const state = Buffer.from(Y.encodeStateAsUpdate(room.doc));
   room.persistQueue = room.persistQueue.catch(() => undefined).then(async () => {
-    await prisma.$transaction(async (transaction) => {
+    await prisma.$transaction(async (transaction: Prisma.TransactionClient) => {
       const updated = await transaction.task.updateMany({ where: { id: room.taskId, workspaceId: room.workspaceId, projectId: room.projectId }, data: { descriptionYDoc: state } });
       if (updated.count > 0) await transaction.yDocument.upsert({ where: { name: room.name }, update: { state }, create: { name: room.name, state } });
     });
