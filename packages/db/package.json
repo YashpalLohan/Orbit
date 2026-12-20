@@ -15,9 +15,6 @@
     "test": "vitest run --passWithNoTests",
     "build": "prisma generate"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@prisma/client": "^6.5.0",
     "fractional-indexing": "^4.0.0"
