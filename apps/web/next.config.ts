@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
 import createMDX from '@next/mdx';
 
 const withMDX = createMDX({ extension: /\.mdx?$/ });
@@ -7,6 +8,13 @@ const realtimeUrl = new URL(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://loca
 const realtimeSocketProtocol = realtimeUrl.protocol === 'https:' ? 'wss:' : 'ws:';
 const realtimeSocketOrigin = `${realtimeSocketProtocol}//${realtimeUrl.host}`;
 const config: NextConfig = {
+  outputFileTracingRoot: path.join(process.cwd(), '../..'),
+  outputFileTracingIncludes: {
+    '/*': [
+      '../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/**/*',
+      '../../node_modules/.pnpm/@prisma+client@*/node_modules/@prisma/client/**/*',
+    ],
+  },
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   transpilePackages: ['@teamflow/db', '@teamflow/shared'],
   async headers() {
