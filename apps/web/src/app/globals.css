@@ -53,7 +53,8 @@
 html { min-height: 100%; background: var(--background); }
 body { min-height: 100vh; margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-ui), Inter, ui-sans-serif, system-ui, sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
 button, input, textarea, select { font: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible { outline: 3px solid rgb(164 214 31 / 72%); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible { outline: 3px solid rgb(164 214 31 / 72%); outline-offset: 3px; }
+input:focus-visible { outline: 1px solid rgb(164 214 31 / 65%); outline-offset: 1px; }
 input.command-palette-input:focus-visible { outline: 1px solid rgb(164 214 31 / 75%); outline-offset: -2px; }
 ::selection { color: #111; background: #c6e879; }
 
@@ -64,4 +65,4 @@ input.command-palette-input:focus-visible { outline: 1px solid rgb(164 214 31 / 
 .prose-teamflow > :first-child { margin-top: 0; }
 .prose-teamflow > :last-child { margin-bottom: 0; }
 .tiptap .collaboration-carets__caret { border-left: 1px solid currentColor; border-right: 1px solid currentColor; margin-left: -1px; margin-right: -1px; pointer-events: none; position: relative; word-break: normal; }
-.tiptap .collaboration-carets__label { border-radius: 5px 5px 5px 0; color: #111; font-size: 11px; font-style: normal; font-weight: 700; left: -1px; line-height: 1; padding: 4px 6px; position: absolute; top: -1.6em; user-select: none; white-space: nowrap; }
+.tiptap .collaboration-carets__label { z-index: 20; display: block; border: 1px solid rgb(20 19 15 / 25%); border-radius: 5px 5px 5px 0; color: #14130f; font-size: 11px; font-style: normal; font-weight: 700; left: -1px; line-height: 1.2; padding: 4px 6px; position: absolute; top: -1.6em; user-select: none; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 18%); }

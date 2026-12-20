@@ -31,10 +31,11 @@ export function InboxMessaging({ contacts, currentUserId }: { contacts: MessageC
   const loadThread = useCallback(async (contact: MessageContact, signal?: AbortSignal) => {
     const query = new URLSearchParams({ workspaceId: contact.workspaceId, participantId: contact.id });
     const response = await fetch(`/api/messages?${query}`, { cache: 'no-store', ...(signal ? { signal } : {}) });
-    const data = await response.json() as { messages?: DirectMessage[]; error?: { message?: string } };
+    const data = await response.json() as { messages?: DirectMessage[]; readMessageIds?: string[]; error?: { message?: string } };
     if (!response.ok) throw new Error(data.error?.message ?? 'Could not load this conversation.');
     setMessages(data.messages ?? []);
     setUnreadCounts((current) => ({ ...current, [keyOf(contact)]: 0 }));
+    if (data.readMessageIds?.length) window.dispatchEvent(new CustomEvent('orbit:messages-read', { detail: { messageIds: data.readMessageIds } }));
   }, []);
 
   useEffect(() => {

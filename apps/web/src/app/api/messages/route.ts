@@ -14,9 +14,10 @@ export async function GET(request: Request) {
   const participant = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: participantId } }, select: { userId: true } });
   if (!participant || participantId === access.userId) return apiError(404, 'PARTICIPANT_NOT_FOUND', 'This teammate is not available.');
   const where = { workspaceId, OR: [{ senderId: access.userId, recipientId: participantId }, { senderId: participantId, recipientId: access.userId }] };
+  const unreadMessages = await prisma.directMessage.findMany({ where: { workspaceId, senderId: participantId, recipientId: access.userId, readAt: null }, select: { id: true } });
+  await prisma.directMessage.updateMany({ where: { id: { in: unreadMessages.map(({ id }) => id) }, recipientId: access.userId, readAt: null }, data: { readAt: new Date() } });
   const messages = await prisma.directMessage.findMany({ where, take: 100, orderBy: { createdAt: 'desc' }, include: { sender: { select: { id: true, name: true, image: true } } } });
-  await prisma.directMessage.updateMany({ where: { workspaceId, senderId: participantId, recipientId: access.userId, readAt: null }, data: { readAt: new Date() } });
-  return Response.json({ messages: messages.reverse().map((message) => ({ ...message, createdAt: message.createdAt.toISOString(), readAt: message.readAt?.toISOString() ?? null })) });
+  return Response.json({ messages: messages.reverse().map((message) => ({ ...message, createdAt: message.createdAt.toISOString(), readAt: message.readAt?.toISOString() ?? null })), readMessageIds: unreadMessages.map(({ id }) => id) });
 }
 
 export async function POST(request: Request) {

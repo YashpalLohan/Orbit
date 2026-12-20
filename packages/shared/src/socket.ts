@@ -10,6 +10,9 @@ export type ClientToServerEvents = {
   'task:deleted': (payload: { workspaceId: string; projectId: string; taskId: string }) => void;
   'comments:sync': (payload: { workspaceId: string; projectId: string; commentId: string }) => void;
   'notification:sync': (payload: { workspaceId: string; notificationId: string }) => void;
+  'notification:read': (payload: { notificationId: string }) => void;
+  'notifications:read-all': (payload: { updatedCount: number }) => void;
+  'direct-messages:read': (payload: { messageIds: string[] }) => void;
   'direct-message:sync': (payload: { messageId: string }) => void;
   'notifications:join': (callback?: (result: { ok: boolean }) => void) => void;
 };
@@ -18,6 +21,9 @@ export type ServerToClientEvents = {
   'task:removed': (payload: { projectId: string; taskId: string }) => void;
   'comment:created': (comment: RealtimeComment) => void;
   'notification:new': (notification: RealtimeNotification) => void;
+  'notification:read': (payload: { notificationId: string; readAt: string }) => void;
+  'notifications:read-all': (payload: { readAt: string; updatedCount: number }) => void;
+  'direct-messages:read': (payload: { messageIds: string[] }) => void;
   'direct-message:new': (message: RealtimeDirectMessage) => void;
   'presence:changed': (presence: ProjectPresence) => void;
   'presence:left': (payload: { projectId: string; userId: string }) => void;

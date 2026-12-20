@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCheck, ArrowUpRight } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
@@ -13,16 +13,48 @@ export function InboxNotifications({ initialItems }: { initialItems: InboxItem[]
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState<UpdateFilter>('ALL');
   const visibleItems = filterInboxItems(items, filter);
+  useEffect(() => {
+    function onCreated(event: Event) {
+      const item = (event as CustomEvent<InboxItem>).detail;
+      if (!item?.id) return;
+      setItems((current) => current.some((entry) => entry.id === item.id) ? current : [item, ...current]);
+    }
+    function onRead(event: Event) {
+      const { id, readAt } = (event as CustomEvent<{ id: string; readAt: string }>).detail;
+      setItems((current) => current.map((item) => item.id === id ? { ...item, readAt } : item));
+    }
+    function onReadAll(event: Event) {
+      const { readAt } = (event as CustomEvent<{ readAt: string }>).detail;
+      setItems((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? readAt })));
+    }
+    window.addEventListener('orbit:notification-created', onCreated);
+    window.addEventListener('orbit:notification-read', onRead);
+    window.addEventListener('orbit:notifications-read-all', onReadAll);
+    return () => {
+      window.removeEventListener('orbit:notification-created', onCreated);
+      window.removeEventListener('orbit:notification-read', onRead);
+      window.removeEventListener('orbit:notifications-read-all', onReadAll);
+    };
+  }, []);
   async function markRead(item: InboxItem) {
     if (item.readAt) return;
     const response = await fetch(`/api/notifications/${item.id}`, { method: 'PATCH' });
-    if (response.ok) setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry));
+    if (response.ok) {
+      const readAt = new Date().toISOString();
+      setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, readAt } : entry));
+      window.dispatchEvent(new CustomEvent('orbit:notification-read', { detail: { id: item.id, readAt } }));
+    }
   }
   async function markAllRead() {
     setBusy(true);
     try {
       const response = await fetch('/api/notifications', { method: 'POST' });
-      if (response.ok) setItems((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? new Date().toISOString() })));
+      if (response.ok) {
+        const { updated } = await response.json() as { updated: number };
+        const readAt = new Date().toISOString();
+        setItems((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? readAt })));
+        window.dispatchEvent(new CustomEvent('orbit:notifications-read-all', { detail: { readAt, updatedCount: updated } }));
+      }
     } finally { setBusy(false); }
   }
   return <>

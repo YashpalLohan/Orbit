@@ -44,6 +44,20 @@ io.on('connection', (socket) => {
   const tokenExpiry = socket.data.tokenExpiresAt;
   const expiryTimer = tokenExpiry ? setTimeout(() => socket.disconnect(true), Math.max(0, tokenExpiry * 1000 - Date.now())) : undefined;
   socket.on('notifications:join', (callback) => { void Promise.resolve(socket.join(`user:${socket.data.userId}`)).then(() => callback?.({ ok: true })); });
+  socket.on('notification:read', async ({ notificationId }) => {
+    const notification = await prisma.notification.findFirst({ where: { id: notificationId, userId: socket.data.userId, readAt: { not: null } }, select: { id: true, readAt: true } });
+    if (notification?.readAt) socket.to(`user:${socket.data.userId}`).emit('notification:read', { notificationId: notification.id, readAt: notification.readAt.toISOString() });
+  });
+  socket.on('notifications:read-all', async ({ updatedCount }) => {
+    if (!Number.isSafeInteger(updatedCount) || updatedCount < 0) return;
+    const unreadCount = await prisma.notification.count({ where: { userId: socket.data.userId, readAt: null } });
+    if (unreadCount === 0) socket.to(`user:${socket.data.userId}`).emit('notifications:read-all', { readAt: new Date().toISOString(), updatedCount });
+  });
+  socket.on('direct-messages:read', async ({ messageIds }) => {
+    if (!Array.isArray(messageIds) || messageIds.length > 100 || messageIds.some((id) => typeof id !== 'string' || id.length > 64)) return;
+    const messages = await prisma.directMessage.findMany({ where: { id: { in: messageIds }, recipientId: socket.data.userId, readAt: { not: null } }, select: { id: true } });
+    if (messages.length) socket.to(`user:${socket.data.userId}`).emit('direct-messages:read', { messageIds: messages.map(({ id }) => id) });
+  });
   socket.on('comments:sync', async ({ workspaceId, projectId, commentId }) => {
     const membership = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: socket.data.userId } }, select: { role: true } });
     if (!membership || !can(membership.role, 'comment:read')) return;

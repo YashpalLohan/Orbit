@@ -12,7 +12,7 @@ import { Bold, Italic, List, ListOrdered } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { getRealtimeTicket } from '@/lib/realtime-ticket';
 
-const cursorColors = ['#A4D61F', '#F2674A', '#F5B82E', '#111111'];
+const cursorColors = ['#A4D61F', '#F2674A', '#F5B82E', '#C6E879'];
 function colorFor(name: string) { return cursorColors[[...name].reduce((sum, character) => sum + character.charCodeAt(0), 0) % cursorColors.length]!; }
 
 export function CollaborativeDescription({ taskId, workspaceId, projectId, userName, readOnly }: { taskId: string; workspaceId: string; projectId: string; userName: string; readOnly: boolean }) {
@@ -61,7 +61,7 @@ export function CollaborativeDescription({ taskId, workspaceId, projectId, userN
       CollaborationCaret.configure({ provider, user }),
     ] : []),
   ], [doc, provider, user]);
-  const editor = useEditor({ extensions, editable: !readOnly, immediatelyRender: false, editorProps: { attributes: { class: 'min-h-28 rounded-b-2xl bg-paper px-4 py-3 text-sm leading-6 outline-none [&_p]:my-2 [&_ul]:ml-5 [&_ol]:ml-5 [&_ul]:list-disc [&_ol]:list-decimal' } } }, [extensions, readOnly]);
+  const editor = useEditor({ extensions, editable: !readOnly, immediatelyRender: false, editorProps: { attributes: { class: 'min-h-28 rounded-b-2xl bg-paper px-4 py-3 text-sm leading-6 text-ink outline-none [&_p]:my-2 [&_ul]:ml-5 [&_ol]:ml-5 [&_ul]:list-disc [&_ol]:list-decimal' } } }, [extensions, readOnly]);
 
   if (!editor) return <div className="mt-3 h-32 animate-pulse rounded-2xl bg-cream-dark" aria-label="Loading collaborative description"/>;
   return <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-paper">

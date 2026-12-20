@@ -26,7 +26,9 @@ test('workspace members can exchange direct messages live from Inbox', async ({ 
     await memberPage.getByRole('button', { name: 'Accept invite' }).click();
     expect((await accepted).ok()).toBe(true);
 
-    await page.goto('/app/inbox');
+    const ownerTicket = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/realtime-token');
+    await page.goto('/app/workspaces');
+    await ownerTicket;
     await memberPage.goto('/app/inbox');
     await expect(memberPage.getByRole('heading', { name: 'Orbit Owner' })).toBeVisible();
     const messagesTab = memberPage.getByRole('tab', { name: /Messages/ });
@@ -39,7 +41,10 @@ test('workspace members can exchange direct messages live from Inbox', async ({ 
     const message = `Hello from Orbit ${tag}`;
     await memberPage.getByRole('textbox', { name: 'Direct message' }).fill(message);
     await memberPage.getByRole('button', { name: 'Send direct message' }).click();
+    await expect(page.getByRole('link', { name: 'Inbox, 1 unread' })).toBeVisible({ timeout: 20_000 });
+    await page.goto('/app/inbox');
     await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('link', { name: 'Inbox' })).toBeVisible();
     await expect(memberPage.getByText(message, { exact: true })).toBeVisible();
     const latestMessage = `Latest message ${tag}`;
     await memberPage.getByRole('textbox', { name: 'Direct message' }).fill(latestMessage);

@@ -15,10 +15,13 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await page.getByRole('button', { name: 'Create your account' }).click();
   await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
 
+  await page.goto('/app/workspaces');
   await expect(page.getByRole('textbox', { name: 'Workspace name' })).toHaveCount(0);
   await page.getByRole('button', { name: 'New workspace' }).click();
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
-  await page.getByRole('button', { name: /Create workspace/ }).first().click();
+  const workspaceResponse = page.waitForResponse((response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/workspaces');
+  await page.getByRole('button', { name: 'Create workspace' }).click();
+  expect((await workspaceResponse).status()).toBe(201);
   const openProjects = page.getByRole('link', { name: /Open projects/ });
   await expect(openProjects).toHaveCSS('background-color', 'rgb(164, 214, 31)');
   await expect(openProjects).toHaveCSS('color', 'rgb(23, 32, 6)');
@@ -57,6 +60,10 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Create task' }).click();
   await expect(page.getByText(taskName, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Add subtask' }).click();
+  await page.getByRole('textbox', { name: 'New subtask title' }).fill('Confirm task creation uses a dialog');
+  await page.getByRole('button', { name: 'Create subtask' }).click();
+  await expect(page.getByText('Confirm task creation uses a dialog', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: '0 comments' }).click();
   await page.getByRole('textbox', { name: 'Comment' }).fill('Ready for one last review.');
