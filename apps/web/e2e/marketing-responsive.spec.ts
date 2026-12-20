@@ -58,4 +58,8 @@ test('dark theme keeps featured pricing and primary buttons readable', async ({ 
   const authPromo = page.getByTestId('auth-promo-panel');
   await expect(authPromo).toHaveCSS('background-color', 'rgb(30, 28, 23)');
   await expect(authPromo).toHaveCSS('color', 'rgb(248, 245, 238)');
+  await page.goto('/login');
+  const authLogin = page.getByTestId('auth-login-panel');
+  await expect(authLogin).toHaveCSS('background-color', 'rgb(30, 28, 23)');
+  await expect(authLogin).toHaveCSS('color', 'rgb(248, 245, 238)');
 });

@@ -17,12 +17,12 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.getByRole('textbox', { name: 'Workspace name' })).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
   await page.getByRole('button', { name: /Create workspace/ }).first().click();
+  await page.getByRole('link', { name: /Open projects/ }).click();
   const workspaceSwitcher = page.locator('aside details[aria-label="Workspace switcher"]');
   await workspaceSwitcher.locator('summary').click();
   const workspaceOption = page.locator('aside').getByRole('navigation', { name: 'Available workspaces' }).getByRole('link', { name: new RegExp(workspaceName) });
   await expect(workspaceOption).toBeVisible();
   await expect(workspaceOption).toHaveAttribute('href', /\/app\/workspaces\//);
-  await page.getByRole('link', { name: /Open projects/ }).click();
 
   await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
   await page.getByRole('button', { name: 'New project' }).click();
@@ -84,7 +84,8 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await page.getByRole('button', { name: 'Open command search' }).click();
   const darkPalette = page.getByRole('dialog', { name: 'TeamFlow command palette' });
   await expect(darkPalette).toHaveCSS('background-color', 'rgb(30, 28, 23)');
-  await page.getByRole('button', { name: 'Close command search' }).click();
+  await page.keyboard.press('Escape');
+  await expect(darkPalette).not.toBeVisible();
 });
 
 test('settings opens, shows account and appearance, and toggles theme', async ({ page }) => {
