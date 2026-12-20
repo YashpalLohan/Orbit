@@ -7,7 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: process.env.AUTH_URL ?? 'http://localhost:3000',
     browserName: 'chromium',
   },
   webServer: [

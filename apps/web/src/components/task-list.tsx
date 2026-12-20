@@ -62,8 +62,11 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
         scheduleTicketRenewal();
         socket.on('connect', () => {
           retryDelay = 3000;
-          setConnection('live');
-          socket?.emit('project:join', { workspaceId, projectId }, (result) => { if (result.presence) setPresence(result.presence); if (result.ok) router.refresh(); });
+          socket?.emit('project:join', { workspaceId, projectId }, (result) => {
+            if (!result.ok) { setConnection('reconnecting'); return; }
+            if (result.presence) setPresence(result.presence);
+            setConnection('live');
+          });
         });
         socket.on('disconnect', (reason) => {
           setConnection('reconnecting');
@@ -120,7 +123,9 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
       const result = await response.json() as { error?: { message?: string }; notifications?: Array<{ id: string }> };
       if (!response.ok) { setError(result.error?.message ?? 'Could not save the task.'); setTasks(previous); return; }
       for (const notification of result.notifications ?? []) socketRef.current?.emit('notification:sync', { workspaceId, notificationId: notification.id });
-      socketRef.current?.emit('task:sync', { workspaceId, projectId, taskId: task.id });
+      socketRef.current?.emit('task:sync', { workspaceId, projectId, taskId: task.id }, (sync) => {
+        if (!sync.ok) setError(sync.message ?? 'The task changed, but live updates could not be sent.');
+      });
       router.refresh();
     } catch { setError('Could not save the task.'); setTasks(previous); }
   }

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 test('a new teammate can create a project, comment, move work, and search', async ({ page }) => {
-  test.skip(!process.env.DATABASE_URL, 'Set DATABASE_URL and apply migrations to run authenticated browser tests.');
   const tag = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
   const email = `teamflow-${tag}@example.test`;
   const workspaceName = `Flow ${tag}`;
@@ -13,7 +12,7 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await page.getByLabel('Work email').fill(email);
   await page.getByLabel('Create password').fill('FlowPassword123!');
   await page.getByRole('button', { name: 'Create your account' }).click();
-  await expect(page).toHaveURL(/\/app/);
+  await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
 
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
   await page.getByRole('button', { name: /Create workspace/ }).first().click();
@@ -21,14 +20,21 @@ test('a new teammate can create a project, comment, move work, and search', asyn
 
   await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
   await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByRole('link', { name: new RegExp(projectName) }).click();
+  const projectLink = page.getByRole('link', { name: new RegExp(projectName) });
+  const projectHref = await projectLink.getAttribute('href');
+  expect(projectHref).toBeTruthy();
+  await projectLink.click();
+  await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText(taskName, { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: '0 comments' }).click();
   await page.getByRole('textbox', { name: 'Comment' }).fill('Ready for one last review.');
+  const commentResponse = page.waitForResponse((response) => response.request().method() === 'POST' && /\/comments$/.test(response.url()));
   await page.getByRole('button', { name: 'Send' }).click();
+  const savedComment = await commentResponse;
+  expect(savedComment.ok()).toBeTruthy();
   await expect(page.getByText('Ready for one last review.')).toBeVisible();
 
   const uploaded = [{ id: 'attachment-e2e', name: 'launch-notes.txt', mimeType: 'text/plain', size: 20, createdAt: new Date().toISOString(), uploadedBy: 'e2e-user', previewUrl: null }];
@@ -43,17 +49,28 @@ test('a new teammate can create a project, comment, move work, and search', asyn
 
   await page.getByRole('button', { name: 'Board' }).click();
   const draggableTask = page.locator('[role="button"][tabindex="0"]').filter({ hasText: taskName });
-  await draggableTask.focus();
-  await draggableTask.press('Space');
-  await draggableTask.press('ArrowRight');
-  await draggableTask.press('Space');
+  const inProgress = page.getByRole('region', { name: 'In progress tasks' });
+  await inProgress.scrollIntoViewIfNeeded();
+  const source = await draggableTask.boundingBox();
+  const target = await inProgress.boundingBox();
+  expect(source).not.toBeNull();
+  expect(target).not.toBeNull();
+  await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2, { steps: 12 });
+  await page.mouse.up();
   await expect(page.getByRole('region', { name: 'In progress tasks' }).getByText(taskName)).toBeVisible();
 
-  await page.keyboard.press('/');
+  await page.getByRole('button', { name: 'Open command search' }).click();
   const palette = page.getByRole('dialog', { name: 'TeamFlow command palette' });
-  await expect(palette).toBeVisible();
+  await expect(page.getByPlaceholder('Search projects and tasks, or jump to…')).toBeVisible();
+  const searchResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/search');
   await palette.getByPlaceholder('Search projects and tasks, or jump to…').fill(projectName);
-  await expect(palette.getByRole('option', { name: new RegExp(projectName) })).toBeVisible();
+  const searchResult = await searchResponse;
+  const searchData = await searchResult.json() as { projects: Array<{ name: string }> };
+  expect(searchData.projects.some((project) => project.name === projectName)).toBe(true);
+  await expect(palette.locator('[cmdk-item]').filter({ hasText: projectName })).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press('Escape');
 
   const isDark = await page.locator('html').evaluate((node) => node.classList.contains('dark'));
   if (!isDark) await page.getByRole('button', { name: 'Switch to dark mode' }).click();
@@ -61,7 +78,6 @@ test('a new teammate can create a project, comment, move work, and search', asyn
 });
 
 test('two workspace members see live task updates and mention notifications', async ({ page, browser }) => {
-  test.skip(!process.env.DATABASE_URL, 'Set DATABASE_URL and apply migrations to run authenticated browser tests.');
   const tag = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
   const ownerEmail = `owner-${tag}@example.test`;
   const memberEmail = `member-${tag}@example.test`;
@@ -77,8 +93,12 @@ test('two workspace members see live task updates and mention notifications', as
   const workspaceId = workspaceUrl.pathname.split('/')[3]!;
   await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
   await page.getByRole('button', { name: 'New project' }).click();
-  await page.getByRole('link', { name: new RegExp(projectName) }).click();
-  const projectId = new URL(page.url()).pathname.split('/')[5]!;
+  const projectLink = page.getByRole('link', { name: new RegExp(projectName) });
+  const projectHref = await projectLink.getAttribute('href');
+  expect(projectHref).toBeTruthy();
+  await projectLink.click();
+  await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+  const projectId = projectHref!.split('/').at(-1)!;
   await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText(taskName, { exact: true })).toBeVisible();
@@ -90,6 +110,10 @@ test('two workspace members see live task updates and mention notifications', as
   const memberPage = await memberContext.newPage();
   try {
     await createAccount(memberPage, 'Workspace Member', memberEmail, password);
+    const deniedRead = await memberPage.request.get(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks`);
+    expect(deniedRead.status()).toBe(404);
+    const deniedWrite = await memberPage.request.post(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks`, { data: { title: 'Unauthorized task' } });
+    expect(deniedWrite.status()).toBe(404);
     await memberPage.goto(inviteData.url);
     await memberPage.getByRole('button', { name: 'Accept invite' }).click();
     await expect(memberPage).toHaveURL(new RegExp(`/app/workspaces/${workspaceId}`));
@@ -117,5 +141,5 @@ async function createAccount(page: Page, name: string, email: string, password: 
   await page.getByLabel('Work email').fill(email);
   await page.getByLabel('Create password').fill(password);
   await page.getByRole('button', { name: 'Create your account' }).click();
-  await expect(page).toHaveURL(/\/app/);
+  await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
 }

@@ -88,7 +88,7 @@ io.on('connection', (socket) => {
     const membership = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: socket.data.userId } }, select: { role: true } });
     if (!membership || !can(membership.role, 'task:write')) return callback?.({ ok: false, message: 'Your role does not allow task updates.' });
     const task = await prisma.task.findFirst({ where: { id: taskId, workspaceId, projectId, project: { status: 'ACTIVE' } }, select: { id: true, workspaceId: true, projectId: true, title: true, status: true, priority: true, position: true, assigneeId: true, dueDate: true, updatedAt: true } });
-    if (!task || socket.data.projectId !== projectId || socket.data.workspaceId !== workspaceId) return callback?.({ ok: false, message: 'That task is not available.' });
+    if (!task) return callback?.({ ok: false, message: 'That task is not available.' });
     io.to(`workspace:${workspaceId}`).to(`project:${projectId}`).emit('task:updated', { ...task, dueDate: task.dueDate?.toISOString() ?? null, updatedAt: task.updatedAt.toISOString() });
     callback?.({ ok: true });
   });
