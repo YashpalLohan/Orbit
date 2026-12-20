@@ -14,6 +14,7 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await page.getByRole('button', { name: 'Create your account' }).click();
   await expect(page).toHaveURL(/\/app/, { timeout: 30_000 });
 
+  await expect(page.getByRole('textbox', { name: 'Workspace name' })).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
   await page.getByRole('button', { name: /Create workspace/ }).first().click();
   await page.getByRole('link', { name: /Open projects/ }).click();
