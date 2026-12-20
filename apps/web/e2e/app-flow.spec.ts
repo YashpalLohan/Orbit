@@ -24,6 +24,17 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.getByRole('heading', { name: workspaceName })).toBeVisible();
   const ownerBadge = page.getByText('owner', { exact: true }).first();
   await expect(ownerBadge).toHaveCSS('color', 'rgb(197, 232, 121)');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Create invite link' }).click();
+  await expect(page.getByText('Ready to share')).toBeVisible();
+  const inviteUrl = await page.getByRole('textbox', { name: 'Invite link' }).inputValue();
+  const workspaceHref = page.url();
+  await page.getByRole('button', { name: 'Copy' }).click();
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await page.goto(inviteUrl);
+  await expect(page.getByTestId('invite-workspace-name')).toHaveText(workspaceName);
+  await page.goto(workspaceHref);
+  await expect(openProjects).toBeVisible();
   await openProjects.click();
   const workspaceSwitcher = page.locator('aside details[aria-label="Workspace switcher"]');
   await workspaceSwitcher.locator('summary').click();
