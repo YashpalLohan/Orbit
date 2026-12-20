@@ -16,6 +16,9 @@ export const createTeamSchema = z.object({
   name: z.string().trim().min(2).max(60),
   userIds: z.array(z.string().min(1)).max(100).refine((items) => new Set(items).size === items.length, 'Choose each teammate once.').default([]),
 });
+export const updateTeamSchema = createTeamSchema.extend({
+  projectIds: z.array(z.string().min(1)).max(500).refine((items) => new Set(items).size === items.length, 'Choose each project once.').default([]),
+});
 export const projectInputSchema = z.object({ name: z.string().trim().min(2).max(80), key: z.string().trim().min(2).max(8).regex(/^[A-Za-z0-9]+$/).optional(), description: z.string().trim().max(2000).optional(), teamId: z.string().min(1).nullable().optional() });
 export const taskStatusSchema = z.enum(['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE']);
 export type Status = z.infer<typeof taskStatusSchema>;
