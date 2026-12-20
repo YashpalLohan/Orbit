@@ -54,11 +54,13 @@ export function CollaborativeDescription({ taskId, workspaceId, projectId, userN
     return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); yProvider?.destroy(); void localPersistence.destroy(); ydoc.destroy(); };
   }, [projectId, taskId, workspaceId]);
 
-  const extensions = useMemo(() => doc && provider ? [
+  const extensions = useMemo(() => [
     StarterKit.configure({ undoRedo: false }),
-    Collaboration.configure({ document: doc, field: 'description' }),
-    CollaborationCaret.configure({ provider, user }),
-  ] : [], [doc, provider, user]);
+    ...(doc && provider ? [
+      Collaboration.configure({ document: doc, field: 'description' }),
+      CollaborationCaret.configure({ provider, user }),
+    ] : []),
+  ], [doc, provider, user]);
   const editor = useEditor({ extensions, editable: !readOnly, immediatelyRender: false, editorProps: { attributes: { class: 'min-h-28 rounded-b-2xl bg-paper px-4 py-3 text-sm leading-6 outline-none [&_p]:my-2 [&_ul]:ml-5 [&_ol]:ml-5 [&_ul]:list-disc [&_ol]:list-decimal' } } }, [extensions, readOnly]);
 
   if (!editor) return <div className="mt-3 h-32 animate-pulse rounded-2xl bg-cream-dark" aria-label="Loading collaborative description"/>;
