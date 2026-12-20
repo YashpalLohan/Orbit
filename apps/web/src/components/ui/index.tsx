@@ -70,14 +70,14 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return <input suppressHydrationWarning className={cn('h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-sm text-ink placeholder:text-muted focus:border-lime focus:outline-none focus:ring-4 focus:ring-lime/15 disabled:bg-cream-dark', className)} {...props} />;
 }
 
-export function Select({ children, value, onValueChange, placeholder = 'Choose an option', className }: { children: ReactNode; value?: string; onValueChange?: (value: string) => void; placeholder?: string; className?: string }) {
-  return <SelectPrimitive.Root value={value} onValueChange={onValueChange}>
-    <SelectPrimitive.Trigger className={cn('flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3.5 text-left text-sm text-ink hover:bg-cream-dark focus:outline-none focus:ring-4 focus:ring-lime/20', className)}><SelectPrimitive.Value placeholder={placeholder} /><SelectPrimitive.Icon><ChevronDown size={16} className="text-muted" /></SelectPrimitive.Icon></SelectPrimitive.Trigger>
+export function Select({ children, value, defaultValue, onValueChange, placeholder = 'Choose an option', className, ariaLabel, disabled, name }: { children: ReactNode; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; placeholder?: string; className?: string; ariaLabel?: string; disabled?: boolean; name?: string }) {
+  return <SelectPrimitive.Root value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled} name={name}>
+    <SelectPrimitive.Trigger aria-label={ariaLabel} className={cn('flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3.5 text-left text-sm text-ink hover:bg-cream-dark focus:outline-none focus:ring-4 focus:ring-lime/20 disabled:cursor-not-allowed disabled:opacity-60', className)}><SelectPrimitive.Value placeholder={placeholder} /><SelectPrimitive.Icon><ChevronDown size={16} className="shrink-0 text-muted" /></SelectPrimitive.Icon></SelectPrimitive.Trigger>
     <SelectPrimitive.Portal><SelectPrimitive.Content position="popper" sideOffset={6} className="z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-line bg-paper p-1.5 shadow-soft"><SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport></SelectPrimitive.Content></SelectPrimitive.Portal>
   </SelectPrimitive.Root>;
 }
-export function SelectItem({ value, children }: { value: string; children: ReactNode }) {
-  return <SelectPrimitive.Item value={value} className="relative flex cursor-pointer select-none items-center rounded-lg py-2 pl-3 pr-9 text-sm text-body outline-none data-[highlighted]:bg-cream-dark data-[highlighted]:text-ink"><SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText><SelectPrimitive.ItemIndicator className="absolute right-3"><Check size={15} /></SelectPrimitive.ItemIndicator></SelectPrimitive.Item>;
+export function SelectItem({ value, children, disabled }: { value: string; children: ReactNode; disabled?: boolean }) {
+  return <SelectPrimitive.Item value={value} disabled={disabled} className="relative flex cursor-pointer select-none items-center rounded-lg py-2 pl-3 pr-9 text-sm text-body outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[highlighted]:bg-cream-dark data-[highlighted]:text-ink"><SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText><SelectPrimitive.ItemIndicator className="absolute right-3"><Check size={15} /></SelectPrimitive.ItemIndicator></SelectPrimitive.Item>;
 }
 
 export const Dialog = DialogPrimitive.Root;

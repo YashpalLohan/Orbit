@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Select, SelectItem } from '@/components/ui';
 
 type TeamOption = { id: string; name: string };
 
@@ -40,7 +41,7 @@ export function ProjectTeamPicker({ workspaceId, projectId, initialTeamId, teams
   if (!canEdit) return <p className="text-sm font-bold">{teams.find((team) => team.id === teamId)?.name ?? 'No team assigned'}</p>;
   if (!teams.length) return <div><p className="text-sm font-bold">No team assigned</p><p className="text-xs text-muted">Create a workspace team to assign it here.</p></div>;
 
-  return <div className="min-w-0 flex-1"><label htmlFor="project-team" className="sr-only">Project team</label><select id="project-team" value={teamId} disabled={pending} onChange={(event) => void update(event.target.value)} className="h-10 w-full min-w-0 rounded-xl border border-line bg-paper px-3 text-sm font-semibold text-ink focus:border-lime focus:outline-none focus:ring-4 focus:ring-lime/15 disabled:opacity-60"><option value="">No team assigned</option>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select>{error ? <p role="alert" className="mt-1 text-xs text-coral">{error}</p> : null}</div>;
+  return <div className="min-w-0 flex-1"><Select ariaLabel="Project team" value={teamId || '__none'} disabled={pending} onValueChange={(value) => void update(value === '__none' ? '' : value)} className="h-9 rounded-full px-3 text-xs font-semibold"><SelectItem value="__none">No team assigned</SelectItem>{teams.map((team) => <SelectItem key={team.id} value={team.id}>{team.name}</SelectItem>)}</Select>{error ? <p role="alert" className="mt-1 text-xs text-coral">{error}</p> : null}</div>;
 }
 
 function readMessage(value: unknown) {
