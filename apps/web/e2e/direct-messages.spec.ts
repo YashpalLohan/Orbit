@@ -7,6 +7,7 @@ test('workspace members can exchange direct messages live from Inbox', async ({ 
   const memberEmail = `orbit-member-${tag}@example.test`;
   const workspaceName = `Orbit chat ${tag}`;
   await createAccount(page, 'Orbit Owner', ownerEmail, password);
+  await page.getByRole('button', { name: 'New workspace' }).click();
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
   await page.getByRole('button', { name: /Create workspace/ }).first().click();
   await expect(page.getByRole('link', { name: /Open projects/ })).toBeVisible();

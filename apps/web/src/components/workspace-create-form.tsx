@@ -3,12 +3,13 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Plus } from 'lucide-react';
-import { Button, Input } from '@/components/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input } from '@/components/ui';
 
 export function WorkspaceCreateForm() {
   const router = useRouter();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [open, setOpen] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,6 +25,7 @@ export function WorkspaceCreateForm() {
         return;
       }
       const workspaceId = readWorkspaceId(data);
+      setOpen(false);
       if (workspaceId) router.push(`/app/workspaces/${workspaceId}`);
       router.refresh();
     } catch {
@@ -33,7 +35,19 @@ export function WorkspaceCreateForm() {
     }
   }
 
-  return <form onSubmit={submit} className="flex w-full flex-col gap-3 sm:flex-row"><label className="sr-only" htmlFor="workspace-name">Workspace name</label><Input id="workspace-name" name="name" placeholder="e.g. Northwind Studio" minLength={2} maxLength={80} required className="sm:max-w-xs" />{error ? <p role="alert" className="text-sm text-coral">{error}</p> : null}<Button type="submit" disabled={pending}>{pending ? 'Creating…' : 'Create workspace'} <span className="flex size-6 items-center justify-center rounded-full bg-lime text-ink"><ArrowRight size={14} /></span></Button></form>;
+  return <Dialog open={open} onOpenChange={(nextOpen) => { setOpen(nextOpen); if (nextOpen) setError(''); }}>
+    <Button type="button" onClick={() => setOpen(true)} className="shrink-0"><Plus size={16} /> New workspace</Button>
+    <DialogContent>
+      <DialogTitle>Create a workspace</DialogTitle>
+      <DialogDescription>Give your team a shared place for projects, people, and plans.</DialogDescription>
+      <form onSubmit={submit} className="mt-6 flex flex-col gap-3">
+        <label className="text-sm font-semibold text-ink" htmlFor="workspace-name">Workspace name</label>
+        <Input id="workspace-name" name="name" placeholder="e.g. Northwind Studio" minLength={2} maxLength={80} required autoFocus />
+        {error ? <p role="alert" className="text-sm text-coral">{error}</p> : null}
+        <Button type="submit" disabled={pending} className="mt-2 w-full">{pending ? 'Creating…' : 'Create workspace'} <span className="flex size-6 items-center justify-center rounded-full bg-lime text-ink"><ArrowRight size={14} /></span></Button>
+      </form>
+    </DialogContent>
+  </Dialog>;
 }
 
 function readApiMessage(value: unknown): string {
