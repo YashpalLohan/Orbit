@@ -1,9 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
+  "services": {
+    "realtime": {
+      "root": "apps/realtime",
+      "framework": "express"
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs"
+    }
+  },
+  "rewrites": [
     {
-      "path": "/api/cron/due-soon",
-      "schedule": "0 9 * * *"
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
     }
   ]
 }
