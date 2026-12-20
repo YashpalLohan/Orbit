@@ -144,6 +144,12 @@ test('two workspace members see live task updates and mention notifications', as
     await memberPage.getByRole('button', { name: 'Send' }).click();
     await expect(memberPage.getByText(`@${ownerEmail} Please review this release.`)).toBeVisible();
     await expect(page.getByRole('button', { name: /Notifications, 1 unread/ })).toBeVisible({ timeout: 15_000 });
+    const inboxLink = page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Inbox' });
+    await expect(inboxLink).toHaveAttribute('href', '/app/inbox');
+    await inboxLink.click();
+    await page.waitForURL('**/app/inbox', { timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
+    await expect(page.getByText(`@${ownerEmail} Please review this release.`)).toBeVisible();
   } finally {
     await memberContext.close();
   }
