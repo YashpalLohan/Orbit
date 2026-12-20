@@ -10,6 +10,7 @@ import { AvatarStack, Badge, Button, Card, Input } from '@/components/ui';
 import { KanbanBoard } from '@/components/kanban-board';
 import { TaskComments } from '@/components/task-comments';
 import { TaskAttachments } from '@/components/task-attachments';
+import { getRealtimeTicket } from '@/lib/realtime-ticket';
 
 export type { Status } from '@teamflow/shared';
 type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
@@ -38,34 +39,39 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
   useEffect(() => {
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
-    let refreshing = false;
+    let renewalTimer: ReturnType<typeof setTimeout> | undefined;
+    let retryDelay = 3000;
     let socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
-    async function fetchTicket() {
-      const response = await fetch('/api/realtime-token', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Live connection is unavailable.');
-      const result = await response.json() as { token?: string };
-      if (!result.token) throw new Error('Live connection is unavailable.');
-      return result.token;
+    function scheduleTicketRenewal() {
+      if (renewalTimer) clearTimeout(renewalTimer);
+      renewalTimer = setTimeout(() => {
+        void getRealtimeTicket().then((token) => {
+          if (!cancelled && socket) { socket.auth = { token }; if (!socket.connected) socket.connect(); scheduleTicketRenewal(); }
+        }).catch(() => {
+          if (!cancelled) renewalTimer = setTimeout(scheduleTicketRenewal, 30_000);
+        });
+      }, 3.75 * 60_000);
     }
     async function connect() {
       try {
-        const token = await fetchTicket();
+        const token = await getRealtimeTicket();
         if (cancelled) return;
         socket = io(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001', { auth: { token }, reconnection: true, reconnectionDelay: 1000, reconnectionDelayMax: 10_000, timeout: 10_000 }) as Socket<ServerToClientEvents, ClientToServerEvents>;
         socketRef.current = socket;
         setSocketVersion((version) => version + 1);
+        scheduleTicketRenewal();
         socket.on('connect', () => {
+          retryDelay = 3000;
           setConnection('live');
           socket?.emit('project:join', { workspaceId, projectId }, (result) => { if (result.presence) setPresence(result.presence); if (result.ok) router.refresh(); });
         });
-        socket.on('disconnect', () => setConnection('reconnecting'));
-        socket.on('connect_error', async () => {
+        socket.on('disconnect', (reason) => {
           setConnection('reconnecting');
-          if (refreshing || cancelled) return;
-          refreshing = true;
-          try { const freshToken = await fetchTicket(); if (!cancelled && socket) { socket.auth = { token: freshToken }; socket.connect(); } }
-          catch { if (!cancelled) retryTimer = setTimeout(() => { void connect(); }, 3000); }
-          finally { refreshing = false; }
+          if (reason === 'io server disconnect' && !cancelled) socket?.connect();
+        });
+        socket.on('connect_error', () => {
+          // Socket.IO already retries transport failures; the cached ticket is renewed separately.
+          setConnection('reconnecting');
         });
         socket.on('presence:changed', (nextPresence) => setPresence(nextPresence));
         socket.on('presence:left', ({ userId }) => setPresence((current) => current ? { ...current, viewers: current.viewers.filter((viewer) => viewer.userId !== userId) } : current));
@@ -75,11 +81,11 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
         }));
         socket.on('task:removed', ({ taskId }) => setTasks((current) => current.filter((task) => task.id !== taskId && task.parentId !== taskId)));
       } catch {
-        if (!cancelled) { setConnection('reconnecting'); retryTimer = setTimeout(() => { void connect(); }, 3000); }
+        if (!cancelled) { setConnection('reconnecting'); retryTimer = setTimeout(() => { void connect(); }, retryDelay); retryDelay = Math.min(retryDelay * 2, 30_000); }
       }
     }
     void connect();
-    return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); socket?.emit('project:leave', { workspaceId, projectId }); socket?.disconnect(); socketRef.current = null; };
+    return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); if (renewalTimer) clearTimeout(renewalTimer); socket?.emit('project:leave', { workspaceId, projectId }); socket?.disconnect(); socketRef.current = null; };
   }, [projectId, router, workspaceId]);
 
   const updateCommentCount = useCallback((taskId: string, count: number) => setTasks((current) => current.map((task) => task.id === taskId ? { ...task, _count: { comments: count } } : task)), []);
