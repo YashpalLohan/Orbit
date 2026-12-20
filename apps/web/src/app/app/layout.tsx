@@ -10,6 +10,7 @@ import { NotificationBell } from '@/components/notification-bell';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { WorkspaceNavigation } from '@/components/workspace-navigation';
 import { WorkspaceSwitcher } from '@/components/workspace-switcher';
+import { BrandMark } from '@/components/brand-mark';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export default async function AuthenticatedLayout({ children }: Readonly<{ child
   return <InboxUnreadProvider initialNotificationCount={initialNotificationCount} initialMessageCount={initialMessageCount}>
     <div className="min-h-screen bg-cream text-ink lg:flex">
       <aside className="hidden w-64 shrink-0 border-r border-line bg-cream-dark/70 p-4 lg:flex lg:flex-col">
-        <Link href="/app/workspaces" className="flex items-center gap-2 px-2 py-2 font-display text-lg font-extrabold"><span className="flex size-8 items-center justify-center rounded-xl bg-ink text-white dark:bg-lime dark:text-[#172006]">✓</span>ORBIT</Link>
+        <Link href="/app/workspaces" className="flex items-center gap-2 px-2 py-2 font-display text-lg font-extrabold"><BrandMark className="size-8 shrink-0" />ORBIT</Link>
         <div className="mt-7"><p className="px-2 text-[10px] font-bold uppercase tracking-[.16em] text-muted">Workspace</p><WorkspaceSwitcher workspaces={workspaces}/></div>
         <WorkspaceNavigation workspaces={workspaces}/>
         <div className="mt-auto"><Link href="/app/settings" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-paper"><Settings size={17}/>Settings</Link><div className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-paper p-3"><Avatar name={session.user.name ?? session.user.email ?? 'Teammate'} {...(session.user.image ? { src: session.user.image } : {})} className="size-9"/><div className="min-w-0"><p className="truncate text-xs font-bold">{session.user.name ?? 'Teammate'}</p><p className="truncate text-[10px] text-muted">{session.user.email}</p></div></div></div>

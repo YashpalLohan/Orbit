@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Avatar, Badge, Button, Card } from '@/components/ui';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { BrandMark } from '@/components/brand-mark';
 
 const links = [
   { label: 'Home', href: '/' },
@@ -21,7 +22,7 @@ const links = [
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return <Link href="/" className={'group flex shrink-0 items-center gap-2.5 font-display text-[19px] font-extrabold tracking-[-0.045em] ' + (dark ? 'text-white' : 'text-ink')}>
-    <span className="flex size-9 items-center justify-center rounded-[11px] bg-[#111111] text-white shadow-sm transition group-hover:-rotate-3 dark:bg-[#f8f5ee] dark:text-[#14130f]"><Check size={19} strokeWidth={3.1} /></span>
+      <BrandMark className="size-9 shrink-0 transition group-hover:-rotate-3" />
     ORBIT
   </Link>;
 }
