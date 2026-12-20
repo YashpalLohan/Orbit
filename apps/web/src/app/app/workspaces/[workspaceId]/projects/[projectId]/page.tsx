@@ -6,6 +6,7 @@ import { prisma } from '@teamflow/db';
 import { AvatarStack, Badge, Card } from '@/components/ui';
 import { ProjectArchiveButton } from '@/components/project-archive-button';
 import { ProjectTeamPicker } from '@/components/project-team-picker';
+import { ProjectEditDialog } from '@/components/project-edit-dialog';
 import { TaskList } from '@/components/task-list';
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ worksp
         <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-.04em] sm:text-4xl">{project.name}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{project.description || 'A focused place to plan, collaborate, and ship.'}</p>
       </div>
-      <div className="flex items-center gap-2"><Link href={`/app/workspaces/${workspaceId}/projects/${projectId}/analytics`} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-xs font-semibold hover:bg-cream-dark"><ChartNoAxesCombined size={14}/>Analytics</Link>{role !== 'VIEWER' ? <ProjectArchiveButton workspaceId={workspaceId} projectId={projectId} archived={project.status === 'ARCHIVED'}/> : null}</div>
+      <div className="flex flex-wrap items-center gap-2"><Link href={`/app/workspaces/${workspaceId}/projects/${projectId}/analytics`} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-xs font-semibold hover:bg-cream-dark"><ChartNoAxesCombined size={14}/>Analytics</Link>{role !== 'VIEWER' ? <><ProjectEditDialog workspaceId={workspaceId} project={{ id: project.id, name: project.name, key: project.key, description: project.description, teamId: project.teamId }} teams={project.workspace.teams} compact/><ProjectArchiveButton workspaceId={workspaceId} projectId={projectId} archived={project.status === 'ARCHIVED'}/></> : null}</div>
     </div>
     <div className="mt-6 grid gap-3 sm:grid-cols-3">
       <Card className="flex items-center gap-3 p-4"><ListTodo size={18} className="shrink-0 text-lime-hover"/><div><p className="text-sm font-bold">{doneCount} / {taskCount}</p><p className="text-xs text-muted">Tasks completed</p></div></Card>

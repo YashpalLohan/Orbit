@@ -30,6 +30,13 @@ export async function DELETE(request: Request, { params }: Context) {
   const access = await requireWorkspacePermission(workspaceId, 'project:write'); if (!access.ok) return access.response;
   const limited = isRateLimited(`project-archive:${access.userId}:${requestIp(request)}`, 30, 60_000); if (limited) return apiError(429, 'RATE_LIMITED', 'Please wait before changing another project.');
   const project = await prisma.project.findFirst({ where: { id: projectId, workspaceId } }); if (!project) return apiError(404, 'PROJECT_NOT_FOUND', 'This project is not available in this workspace.');
+  if (new URL(request.url).searchParams.get('permanent') === '1') {
+    await prisma.$transaction(async (tx) => {
+      await tx.activityLog.create({ data: { workspaceId, actorId: access.userId, entityType: 'project', entityId: projectId, action: 'deleted', metadata: { name: project.name, key: project.key } } });
+      await tx.project.delete({ where: { id: projectId } });
+    });
+    return Response.json({ success: true });
+  }
   const archived = await prisma.project.update({ where: { id: projectId }, data: { status: project.status === 'ARCHIVED' ? 'ACTIVE' : 'ARCHIVED' } });
   await prisma.activityLog.create({ data: { workspaceId, actorId: access.userId, entityType: 'project', entityId: projectId, action: archived.status === 'ARCHIVED' ? 'archived' : 'restored', metadata: {} } });
   return Response.json({ project: archived });

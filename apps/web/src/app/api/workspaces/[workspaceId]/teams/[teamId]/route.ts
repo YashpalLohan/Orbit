@@ -36,3 +36,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   });
   return Response.json({ team: updated });
 }
+
+export async function DELETE(request: Request, { params }: RouteContext) {
+  const { workspaceId, teamId } = await params;
+  const access = await requireWorkspacePermission(workspaceId, 'member:manage');
+  if (!access.ok) return access.response;
+  if (isRateLimited(`team-delete:${access.userId}:${requestIp(request)}`, 10, 60_000)) return apiError(429, 'RATE_LIMITED', 'Too many team changes. Try again shortly.');
+  const deleted = await prisma.team.deleteMany({ where: { id: teamId, workspaceId } });
+  if (!deleted.count) return apiError(404, 'TEAM_NOT_FOUND', 'This team is not available in this workspace.');
+  return Response.json({ success: true });
+}
