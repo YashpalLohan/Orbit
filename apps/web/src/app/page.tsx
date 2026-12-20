@@ -6,6 +6,7 @@ import {
   Clock3, Heart, LayoutDashboard, MessageCircle, MessageSquare, ShieldCheck, Users, Zap,
 } from 'lucide-react';
 import { Avatar, AvatarStack, Badge, Button, Card } from '@/components/ui';
+import { LandingIntro } from '@/components/landing-intro';
 import { HeroIllustration, MarketingCTA, MarketingFooter, MarketingNav, TrustStrip } from '@/components/marketing';
 
 const features = [
@@ -27,6 +28,7 @@ export default async function Home() {
   const session = await auth();
   if (session?.user?.id) redirect('/app/workspaces');
   return <div className="min-h-screen bg-cream text-ink">
+    <LandingIntro />
     <MarketingNav />
     <main>
       <section className="mx-auto grid max-w-[1420px] items-center gap-3 px-5 pb-9 pt-12 sm:px-8 sm:pt-16 lg:min-h-[690px] lg:grid-cols-[0.92fr_1.08fr] lg:gap-0 lg:pb-4 lg:pt-8">
