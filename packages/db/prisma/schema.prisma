@@ -58,6 +58,8 @@ model User {
   comments      Comment[]
   activities    ActivityLog[]
   notifications Notification[]
+  sentDirectMessages DirectMessage[] @relation("DirectMessageSender")
+  receivedDirectMessages DirectMessage[] @relation("DirectMessageRecipient")
   sentInvites   Invite[]  @relation("InviteCreator")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -108,6 +110,7 @@ model Workspace {
   invites   Invite[]
   activities ActivityLog[]
   comments  Comment[]
+  directMessages DirectMessage[]
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 }
@@ -278,6 +281,22 @@ model Notification {
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime         @default(now())
   @@index([userId, readAt])
+}
+
+model DirectMessage {
+  id          String    @id @default(cuid())
+  workspaceId String
+  senderId    String
+  recipientId String
+  body        String    @db.Text
+  readAt      DateTime?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sender      User      @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User      @relation("DirectMessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  @@index([workspaceId, createdAt])
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, readAt])
 }
 
 model Invite {

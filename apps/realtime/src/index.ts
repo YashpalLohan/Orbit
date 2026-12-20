@@ -58,6 +58,14 @@ io.on('connection', (socket) => {
     const notification = await prisma.notification.findFirst({ where: { id: notificationId, createdAt: { gte: new Date(Date.now() - 60_000) }, payload: { path: ['workspaceId'], equals: workspaceId } }, select: { id: true, userId: true, type: true, createdAt: true, payload: true } });
     if (notification) io.to(`user:${notification.userId}`).emit('notification:new', { ...notification, createdAt: notification.createdAt.toISOString(), payload: notification.payload as Record<string, unknown> });
   });
+  socket.on('direct-message:sync', async ({ messageId }) => {
+    if (typeof messageId !== 'string' || messageId.length > 64) return;
+    const message = await prisma.directMessage.findFirst({ where: { id: messageId, senderId: socket.data.userId }, include: { sender: { select: { id: true, name: true, image: true } } } });
+    if (!message) return;
+    const activeMembers = await prisma.workspaceMember.count({ where: { workspaceId: message.workspaceId, userId: { in: [message.senderId, message.recipientId] } } });
+    if (activeMembers !== 2) return;
+    io.to(`user:${message.senderId}`).to(`user:${message.recipientId}`).emit('direct-message:new', { ...message, readAt: message.readAt?.toISOString() ?? null, createdAt: message.createdAt.toISOString() });
+  });
   socket.on('project:join', async (payload, callback) => {
     const parsed = projectJoinSchema.safeParse(payload);
     if (!parsed.success) return callback?.({ ok: false, message: 'That project is not available.' });
