@@ -37,7 +37,7 @@ export function IconButton({ icon, label, className, ...props }: ButtonHTMLAttri
 }
 
 const badgeStyles = cva('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold', {
-  variants: { variant: { default: 'bg-cream-dark text-body', lime: 'bg-lime/20 text-[#435b0a]', coral: 'bg-coral/12 text-[#c64e35]', amber: 'bg-amber/20 text-[#795700]', outline: 'border border-line bg-paper text-muted' } },
+  variants: { variant: { default: 'bg-cream-dark text-body', lime: 'bg-lime/20 text-[#435b0a] dark:text-[#c5e879]', coral: 'bg-coral/12 text-[#c64e35] dark:text-[#ff9076]', amber: 'bg-amber/20 text-[#795700] dark:text-[#f5cf68]', outline: 'border border-line bg-paper text-muted' } },
   defaultVariants: { variant: 'default' },
 });
 export function Badge({ variant, className, ...props }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeStyles>) {

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 test('a new teammate can create a project, comment, move work, and search', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('teamflow-theme', 'dark'));
   const tag = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
   const email = `teamflow-${tag}@example.test`;
   const workspaceName = `Flow ${tag}`;
@@ -17,7 +18,13 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.getByRole('textbox', { name: 'Workspace name' })).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
   await page.getByRole('button', { name: /Create workspace/ }).first().click();
-  await page.getByRole('link', { name: /Open projects/ }).click();
+  const openProjects = page.getByRole('link', { name: /Open projects/ });
+  await expect(openProjects).toHaveCSS('background-color', 'rgb(164, 214, 31)');
+  await expect(openProjects).toHaveCSS('color', 'rgb(23, 32, 6)');
+  await expect(page.getByRole('heading', { name: workspaceName })).toBeVisible();
+  const ownerBadge = page.getByText('owner', { exact: true }).first();
+  await expect(ownerBadge).toHaveCSS('color', 'rgb(197, 232, 121)');
+  await openProjects.click();
   const workspaceSwitcher = page.locator('aside details[aria-label="Workspace switcher"]');
   await workspaceSwitcher.locator('summary').click();
   const workspaceOption = page.locator('aside').getByRole('navigation', { name: 'Available workspaces' }).getByRole('link', { name: new RegExp(workspaceName) });
@@ -84,6 +91,7 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await page.getByRole('button', { name: 'Open command search' }).click();
   const darkPalette = page.getByRole('dialog', { name: 'TeamFlow command palette' });
   await expect(darkPalette).toHaveCSS('background-color', 'rgb(30, 28, 23)');
+  await expect(page.getByPlaceholder('Search projects and tasks, or jump to…')).toHaveCSS('outline-width', '1px');
   await page.keyboard.press('Escape');
   await expect(darkPalette).not.toBeVisible();
 });
