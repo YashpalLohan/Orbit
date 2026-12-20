@@ -6,7 +6,7 @@ import { AuthForm } from '@/components/auth-form';
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ redirectTo?: string }> }) {
   const query = await searchParams;
-  const redirectTo = query.redirectTo?.startsWith('/') && !query.redirectTo.startsWith('//') ? query.redirectTo : '/app';
+  const redirectTo = query.redirectTo === '/app' || query.redirectTo?.startsWith('/app/') ? query.redirectTo : '/app';
   const providers: Array<'github' | 'google'> = [];
   if (process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET) providers.push('github');
   if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) providers.push('google');

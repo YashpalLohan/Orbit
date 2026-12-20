@@ -14,5 +14,5 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 }
 
 function safeReturnPath(value: string | undefined): string {
-  return value?.startsWith('/') && !value.startsWith('//') ? value : '/app';
+  return value === '/app' || value?.startsWith('/app/') ? value : '/app';
 }
