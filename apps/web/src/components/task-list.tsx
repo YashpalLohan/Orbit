@@ -67,6 +67,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
         });
         socket.on('disconnect', (reason) => {
           setConnection('reconnecting');
+          setPresence(null);
           if (reason === 'io server disconnect' && !cancelled) socket?.connect();
         });
         socket.on('connect_error', () => {
