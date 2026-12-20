@@ -18,5 +18,11 @@ export function WorkspaceNavigation({ workspaces, mobile = false }: { workspaces
     { href: '/app/teams', label: 'Teams', icon: Users },
     { href: workspaceId ? `/app/workspaces/${workspaceId}/analytics` : '/app/workspaces', label: 'Analytics', icon: BarChart3 },
   ];
-  return <nav aria-label={mobile ? 'Mobile navigation' : 'Workspace navigation'} className={mobile ? 'fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-paper/95 px-2 py-2 backdrop-blur lg:hidden' : 'mt-7 space-y-1'}>{(mobile ? links.slice(0, 5) : links).map(({ href, label, icon: Icon }, index) => <Link key={label} href={href} className={mobile ? 'flex flex-col items-center gap-1 text-[10px] font-semibold text-muted' : `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${index === 0 ? 'bg-paper text-ink shadow-sm' : 'text-muted hover:bg-paper/70 hover:text-ink'}`}><Icon size={mobile ? 18 : 17}/>{label}</Link>)}</nav>;
+  function active(label: string) {
+    if (label === 'Home') return pathname === '/app' || pathname === '/app/workspaces';
+    if (label === 'Projects') return Boolean(workspaceId && pathname.startsWith(`/app/workspaces/${workspaceId}/projects`));
+    if (label === 'Analytics') return Boolean(workspaceId && pathname.startsWith(`/app/workspaces/${workspaceId}/analytics`));
+    return pathname === links.find((item) => item.label === label)?.href;
+  }
+  return <nav aria-label={mobile ? 'Mobile navigation' : 'Workspace navigation'} className={mobile ? 'fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-paper/95 px-2 py-2 backdrop-blur lg:hidden' : 'mt-7 space-y-1'}>{(mobile ? links.slice(0, 5) : links).map(({ href, label, icon: Icon }) => { const selected = active(label); return <Link key={label} href={href} aria-current={selected ? 'page' : undefined} className={mobile ? `flex flex-col items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ${selected ? 'bg-cream-dark text-ink' : 'text-muted'}` : `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${selected ? 'bg-paper text-ink shadow-sm' : 'text-muted hover:bg-paper/70 hover:text-ink'}`}><Icon size={mobile ? 18 : 17}/>{label}</Link>; })}</nav>;
 }

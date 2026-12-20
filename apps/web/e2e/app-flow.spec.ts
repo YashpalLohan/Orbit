@@ -43,12 +43,15 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(workspaceOption).toBeVisible();
   await expect(workspaceOption).toHaveAttribute('href', /\/app\/workspaces\//);
 
-  await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
   await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
+  await page.getByRole('button', { name: 'Create project' }).click();
   const projectLink = page.getByRole('link', { name: new RegExp(projectName) });
   const projectHref = await projectLink.getAttribute('href');
   expect(projectHref).toBeTruthy();
   await page.goto(projectHref!);
+  await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
@@ -137,8 +140,9 @@ test('two workspace members see live task updates and mention notifications', as
   await page.getByRole('link', { name: /Open projects/ }).click();
   const workspaceUrl = new URL(page.url());
   const workspaceId = workspaceUrl.pathname.split('/')[3]!;
-  await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
   await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
+  await page.getByRole('button', { name: 'Create project' }).click();
   const projectLink = page.getByRole('link', { name: new RegExp(projectName) });
   const projectHref = await projectLink.getAttribute('href');
   expect(projectHref).toBeTruthy();
