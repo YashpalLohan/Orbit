@@ -3,6 +3,9 @@ import createMDX from '@next/mdx';
 
 const withMDX = createMDX({ extension: /\.mdx?$/ });
 const devScriptPolicy = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+const realtimeUrl = new URL(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001');
+const realtimeSocketProtocol = realtimeUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+const realtimeSocketOrigin = `${realtimeSocketProtocol}//${realtimeUrl.host}`;
 const config: NextConfig = {
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   transpilePackages: ['@teamflow/db', '@teamflow/shared'],
@@ -12,7 +15,7 @@ const config: NextConfig = {
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-      { key: 'Content-Security-Policy', value: `default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'${devScriptPolicy}; connect-src 'self' https: wss: ws:;` },
+      { key: 'Content-Security-Policy', value: `default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'${devScriptPolicy}; connect-src 'self' ${realtimeUrl.origin} ${realtimeSocketOrigin} https: wss:;` },
     ] }];
   },
   webpack(webpackConfig) {
