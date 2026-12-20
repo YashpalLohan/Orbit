@@ -40,6 +40,14 @@ test('workspace members can exchange direct messages live from Inbox', async ({ 
     await memberPage.getByRole('button', { name: 'Send direct message' }).click();
     await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(memberPage.getByText(message, { exact: true })).toBeVisible();
+    const latestMessage = `Latest message ${tag}`;
+    await memberPage.getByRole('textbox', { name: 'Direct message' }).fill(latestMessage);
+    await memberPage.getByRole('button', { name: 'Send direct message' }).click();
+    await expect(page.getByText(latestMessage, { exact: true })).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByText(latestMessage, { exact: true })).toBeVisible();
+    const scrollPosition = await page.getByLabel('Conversation messages').evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop);
+    expect(scrollPosition).toBeLessThan(20);
   } finally {
     await memberContext.close();
   }
