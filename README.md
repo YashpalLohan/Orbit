@@ -51,7 +51,7 @@ Copy the example files; never commit populated `.env` files.
 | `CRON_SECRET` | web | Secret bearer token for `/api/cron/due-soon`. Vercel Cron sends it as `Authorization: Bearer …`. |
 | `RESEND_API_KEY`, `EMAIL_ENABLED` | web | Reserved optional email configuration. Email delivery is disabled by default. |
 
-`DATABASE_URL` and `DIRECT_URL` point to the same local Compose database during development. On Neon, use its pooled connection string for `DATABASE_URL` and the unpooled connection string for `DIRECT_URL`.
+`DATABASE_URL` and `DIRECT_URL` point to the same local Compose database during development. Compose publishes PostgreSQL on host port `5433` so an existing local PostgreSQL service on the usual `5432` port can keep running. On Neon, use its pooled connection string for `DATABASE_URL` and the unpooled connection string for `DIRECT_URL`.
 
 ## Free-tier deployment
 
