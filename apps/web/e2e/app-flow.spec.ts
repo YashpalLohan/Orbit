@@ -53,8 +53,9 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
-  await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
+  await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
+  await page.getByRole('button', { name: 'Create task' }).click();
   await expect(page.getByText(taskName, { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: '0 comments' }).click();
@@ -90,7 +91,7 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.getByRole('region', { name: 'In progress tasks' }).getByText(taskName)).toBeVisible();
 
   await page.getByRole('button', { name: 'Open command search' }).click();
-  const palette = page.getByRole('dialog', { name: 'TeamFlow command palette' });
+  const palette = page.getByRole('dialog', { name: 'ORBIT command palette' });
   await expect(page.getByPlaceholder('Search projects and tasks, or jump to…')).toBeVisible();
   const searchResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/search');
   await palette.getByPlaceholder('Search projects and tasks, or jump to…').fill(projectName);
@@ -104,7 +105,7 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   if (!isDark) await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.getByRole('button', { name: 'Open command search' }).click();
-  const darkPalette = page.getByRole('dialog', { name: 'TeamFlow command palette' });
+  const darkPalette = page.getByRole('dialog', { name: 'ORBIT command palette' });
   await expect(darkPalette).toHaveCSS('background-color', 'rgb(30, 28, 23)');
   await expect(page.getByPlaceholder('Search projects and tasks, or jump to…')).toHaveCSS('outline-width', '1px');
   await page.keyboard.press('Escape');
@@ -149,8 +150,9 @@ test('two workspace members see live task updates and mention notifications', as
   await page.goto(projectHref!);
   await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   const projectId = projectHref!.split('/').at(-1)!;
-  await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
+  await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
+  await page.getByRole('button', { name: 'Create task' }).click();
   await expect(page.getByText(taskName, { exact: true })).toBeVisible();
   const myTasksLink = page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'My Tasks' });
   await expect(myTasksLink).toHaveAttribute('href', '/app/my-tasks');

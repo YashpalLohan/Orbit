@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { createPortal } from 'react-dom';
 import { io, type Socket } from 'socket.io-client';
 import { Check, ChevronDown, Circle, Columns3, FileText, List, Plus, Search, Trash2 } from 'lucide-react';
 import { positionBetween, type ClientToServerEvents, type ProjectPresence, type ServerToClientEvents, type Status } from '@teamflow/shared';
-import { AvatarStack, Badge, Button, Card, Input } from '@/components/ui';
+import { AvatarStack, Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogTitle, Input } from '@/components/ui';
 import { KanbanBoard } from '@/components/kanban-board';
 import { TaskComments } from '@/components/task-comments';
 import { TaskAttachments } from '@/components/task-attachments';
@@ -27,6 +28,8 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<'list' | 'board'>('list');
+  const [createTaskOpen, setCreateTaskOpen] = useState(false);
+  const [searchTarget, setSearchTarget] = useState<HTMLElement | null>(null);
   const [descriptionTaskId, setDescriptionTaskId] = useState<string | null>(null);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting'>('connecting');
   const [presence, setPresence] = useState<ProjectPresence | null>(null);
@@ -35,6 +38,10 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
   const filtered = useMemo(() => tasks.filter((task) => (statusFilter === 'ALL' || task.status === statusFilter) && task.title.toLowerCase().includes(query.toLowerCase())), [tasks, statusFilter, query]);
 
   useEffect(() => setTasks(initialTasks), [initialTasks]);
+
+  useEffect(() => {
+    setSearchTarget(document.getElementById('project-task-search'));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +112,7 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
       const result = await response.json() as { task?: Task; error?: { message?: string } };
       if (!response.ok || !result.task) { setError(result.error?.message ?? 'Could not create the task.'); return; }
       form.reset();
+      if (!parentId) setCreateTaskOpen(false);
       const created: Task = { ...result.task, subtasks: result.task.subtasks ?? [], _count: result.task._count ?? { comments: 0 } };
       if (parentId) setTasks((current) => current.map((item) => item.id === parentId ? { ...item, subtasks: [...item.subtasks, { id: created.id, title: created.title, status: created.status, position: created.position }] } : item));
       else setTasks((current) => [...current, created]);
@@ -154,11 +162,13 @@ export function TaskList({ workspaceId, projectId, initialTasks, members, canWri
   }
 
   return <section className="mt-8">
-    <div className="flex flex-col gap-3 sm:flex-row">
+    {searchTarget ? createPortal(<label className="relative block w-full min-w-0"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"/><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks" aria-label="Search tasks" className="h-10 pl-9 text-xs"/></label>, searchTarget) : null}
+    <div className="flex flex-col gap-3 sm:flex-row lg:hidden">
       <label className="relative min-w-0 flex-1"><Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"/><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks" aria-label="Search tasks" className="pl-10"/></label>
       <label className="relative sm:w-52"><span className="sr-only">Filter tasks by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-11 w-full appearance-none rounded-xl border border-line bg-paper px-3.5 pr-9 text-sm focus:border-lime focus:outline-none"><option value="ALL">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select><ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"/></label>
     </div>
-    {canWrite ? <form onSubmit={create} className="mt-4 flex gap-2"><Input name="title" placeholder="Add a task…" minLength={2} maxLength={160} required aria-label="New task title"/><Button disabled={busy}><Plus size={16}/>Add task</Button></form> : null}
+    <div className="flex items-center justify-between gap-3 lg:mt-0"><label className="relative hidden min-w-0 flex-1 lg:block"><span className="sr-only">Filter tasks by status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-10 w-44 appearance-none rounded-xl border border-line bg-paper px-3.5 pr-9 text-xs focus:border-lime focus:outline-none"><option value="ALL">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select><ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"/></label>
+    {canWrite ? <Dialog open={createTaskOpen} onOpenChange={(nextOpen) => { setCreateTaskOpen(nextOpen); if (nextOpen) setError(''); }}><Button type="button" onClick={() => setCreateTaskOpen(true)}><Plus size={16}/>Add task</Button><DialogContent><DialogTitle>Add a task</DialogTitle><DialogDescription>Capture a clear next step for this project.</DialogDescription><form onSubmit={(event) => void create(event)} className="mt-6 space-y-4"><label className="block space-y-2 text-sm font-semibold">Task title<Input name="title" placeholder="What needs to get done?" minLength={2} maxLength={160} required autoFocus aria-label="New task title"/></label>{error ? <p role="alert" className="text-sm text-coral">{error}</p> : null}<Button disabled={busy} className="w-full">{busy ? 'Adding…' : 'Create task'}<span className="flex size-6 items-center justify-center rounded-full bg-lime text-ink"><Plus size={14}/></span></Button></form></DialogContent></Dialog> : null}</div>
     {error ? <p role="alert" className="mt-3 text-sm text-coral">{error}</p> : null}
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2"><Badge variant={connection === 'live' ? 'lime' : 'amber'}>{connection === 'live' ? 'Live' : connection === 'connecting' ? 'Connecting…' : 'Reconnecting…'}</Badge>{presence?.viewers.length ? <AvatarStack limit={4} people={presence.viewers.map(({ name }) => ({ name }))}/> : <span className="text-xs text-muted">No teammates viewing</span>}</div>
