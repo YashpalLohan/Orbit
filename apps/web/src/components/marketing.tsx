@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, CirclePlay,
-  ClipboardCheck, Command, Globe2, HeartHandshake, LayoutDashboard, Menu, MessageCircle,
+  ClipboardCheck, Command, HeartHandshake, LayoutDashboard, Menu, MessageCircle,
   MoreHorizontal, PencilLine, ShieldCheck, Workflow, Users, X,
 } from 'lucide-react';
 import { Avatar, Badge, Button, Card } from '@/components/ui';
@@ -44,7 +44,6 @@ export function MarketingNav() {
       </nav>
       <div className="hidden items-center gap-3 lg:flex">
         <ThemeToggle />
-        <button className="flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-xs font-semibold text-body transition hover:bg-cream-dark" aria-label="Language: English"><Globe2 size={15} />EN<ChevronDown size={13} /></button>
         <Link href="/login"><Button size="sm" className="px-5"><span className="flex size-5 items-center justify-center rounded-full border border-white/25"><Users size={12} /></span>My Account</Button></Link>
       </div>
       <div className="flex items-center gap-2 lg:hidden"><ThemeToggle/><button aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex size-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-cream-dark">{open ? <X size={19} /> : <Menu size={19} />}</button></div>
