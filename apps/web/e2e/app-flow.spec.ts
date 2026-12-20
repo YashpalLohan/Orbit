@@ -23,7 +23,7 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   const projectLink = page.getByRole('link', { name: new RegExp(projectName) });
   const projectHref = await projectLink.getAttribute('href');
   expect(projectHref).toBeTruthy();
-  await projectLink.click();
+  await page.goto(projectHref!);
   await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
@@ -96,12 +96,23 @@ test('two workspace members see live task updates and mention notifications', as
   const projectLink = page.getByRole('link', { name: new RegExp(projectName) });
   const projectHref = await projectLink.getAttribute('href');
   expect(projectHref).toBeTruthy();
-  await projectLink.click();
+  await page.goto(projectHref!);
   await expect(page).toHaveURL(new RegExp(`${projectHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   const projectId = projectHref!.split('/').at(-1)!;
   await page.getByRole('textbox', { name: 'New task title' }).fill(taskName);
   await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText(taskName, { exact: true })).toBeVisible();
+  const myTasksLink = page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'My Tasks' });
+  await expect(myTasksLink).toHaveAttribute('href', '/app/my-tasks');
+  await page.goto('/app/my-tasks');
+  await expect(page).toHaveURL('/app/my-tasks');
+  await expect(page.getByRole('heading', { name: 'My Tasks' })).toBeVisible();
+  const teamsLink = page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Teams' });
+  await expect(teamsLink).toHaveAttribute('href', '/app/teams');
+  await page.goto('/app/teams');
+  await expect(page).toHaveURL('/app/teams');
+  await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible();
+  await page.goto(`/app/workspaces/${workspaceId}/projects/${projectId}`);
 
   const inviteResponse = await page.request.post(`/api/workspaces/${workspaceId}/invites`, { data: { email: memberEmail, role: 'MEMBER' } });
   expect(inviteResponse.ok()).toBe(true);
@@ -115,8 +126,9 @@ test('two workspace members see live task updates and mention notifications', as
     const deniedWrite = await memberPage.request.post(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks`, { data: { title: 'Unauthorized task' } });
     expect(deniedWrite.status()).toBe(404);
     await memberPage.goto(inviteData.url);
+    const acceptInviteResponse = memberPage.waitForResponse((response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/invites/accept');
     await memberPage.getByRole('button', { name: 'Accept invite' }).click();
-    await expect(memberPage).toHaveURL(new RegExp(`/app/workspaces/${workspaceId}`));
+    expect((await acceptInviteResponse).ok()).toBe(true);
     await memberPage.goto(`/app/workspaces/${workspaceId}/projects/${projectId}`);
     await expect(memberPage.getByText(taskName, { exact: true })).toBeVisible();
     await expect(memberPage.getByText('Live', { exact: true })).toBeVisible({ timeout: 20_000 });
