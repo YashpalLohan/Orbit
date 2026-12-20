@@ -213,6 +213,14 @@ test('two workspace members see live task updates and mention notifications', as
     await page.goto('/app/inbox');
     await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
     await expect(page.getByText(`@${ownerEmail} Please review this release.`)).toBeVisible();
+
+    const ownerCannotLeave = await page.request.delete(`/api/workspaces/${workspaceId}/leave`);
+    expect(ownerCannotLeave.status()).toBe(409);
+    await memberPage.goto(`/app/workspaces/${workspaceId}`);
+    await memberPage.getByRole('button', { name: 'Leave workspace' }).first().click();
+    await memberPage.getByRole('dialog').getByRole('button', { name: 'Leave workspace' }).click();
+    await expect(memberPage).toHaveURL('/app/workspaces');
+    expect((await memberPage.request.get(`/api/workspaces/${workspaceId}/projects/${projectId}/tasks`)).status()).toBe(404);
   } finally {
     await memberContext.close();
   }
