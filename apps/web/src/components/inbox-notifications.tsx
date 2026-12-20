@@ -4,12 +4,15 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCheck, ArrowUpRight } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
+import { countInboxItems, filterInboxItems, updateFilters, type UpdateFilter } from '@/lib/inbox-filters';
 
 type InboxItem = { id: string; type: string; readAt: string | null; createdAt: string; payload: Record<string, unknown> };
 
 export function InboxNotifications({ initialItems }: { initialItems: InboxItem[] }) {
   const [items, setItems] = useState(initialItems);
   const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState<UpdateFilter>('ALL');
+  const visibleItems = filterInboxItems(items, filter);
   async function markRead(item: InboxItem) {
     if (item.readAt) return;
     const response = await fetch(`/api/notifications/${item.id}`, { method: 'PATCH' });
@@ -23,8 +26,8 @@ export function InboxNotifications({ initialItems }: { initialItems: InboxItem[]
     } finally { setBusy(false); }
   }
   return <>
-    {items.length ? <div className="mb-3 flex justify-end"><Button size="sm" variant="ghost" disabled={busy || items.every((item) => item.readAt)} onClick={() => void markAllRead()}><CheckCheck size={14}/>{busy ? 'Marking…' : 'Mark all read'}</Button></div> : null}
-    <div className="space-y-2">{items.map((item) => {
+    {items.length ? <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div role="group" aria-label="Filter updates" className="flex min-w-0 gap-1 overflow-x-auto pb-1">{updateFilters.map((option) => <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={() => setFilter(option.value)} className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition ${filter === option.value ? 'bg-ink text-white dark:bg-lime dark:text-[#172006]' : 'text-muted hover:bg-cream-dark hover:text-ink'}`}>{option.label}<span className={`text-[10px] ${filter === option.value ? 'opacity-75' : 'opacity-70'}`}>{countInboxItems(items, option.value)}</span></button>)}</div><Button size="sm" variant="ghost" className="shrink-0 self-start sm:self-auto" disabled={busy || items.every((item) => item.readAt)} onClick={() => void markAllRead()}><CheckCheck size={14}/>{busy ? 'Marking…' : 'Mark all read'}</Button></div> : null}
+    {visibleItems.length ? <div className="space-y-2">{visibleItems.map((item) => {
       const taskId = typeof item.payload.taskId === 'string' ? item.payload.taskId : null;
       const projectId = typeof item.payload.projectId === 'string' ? item.payload.projectId : null;
       const workspaceId = typeof item.payload.workspaceId === 'string' ? item.payload.workspaceId : null;
@@ -35,6 +38,6 @@ export function InboxNotifications({ initialItems }: { initialItems: InboxItem[]
         <button type="button" onClick={() => void markRead(item)} className="w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime">{body}</button>
         {href ? <Link onClick={() => void markRead(item)} href={href} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">Open task <ArrowUpRight size={13}/></Link> : null}
       </article>;
-    })}</div>
+    })}</div> : items.length ? <div className="rounded-2xl border border-dashed border-line px-4 py-8 text-center"><p className="text-sm font-semibold">No {updateFilters.find((option) => option.value === filter)?.label.toLowerCase()} updates</p><p className="mt-1 text-xs text-muted">Try another filter to see more from your workspace.</p></div> : null}
   </>;
 }
