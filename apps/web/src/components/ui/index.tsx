@@ -66,7 +66,8 @@ export function AvatarStack({ people, limit = 4, className }: { people: Array<{ 
 }
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn('h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-sm text-ink placeholder:text-muted focus:border-lime focus:outline-none focus:ring-4 focus:ring-lime/15 disabled:bg-cream-dark', className)} {...props} />;
+  // Autofill and accessibility extensions may add inline styles before React hydrates native inputs.
+  return <input suppressHydrationWarning className={cn('h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-sm text-ink placeholder:text-muted focus:border-lime focus:outline-none focus:ring-4 focus:ring-lime/15 disabled:bg-cream-dark', className)} {...props} />;
 }
 
 export function Select({ children, value, onValueChange, placeholder = 'Choose an option', className }: { children: ReactNode; value?: string; onValueChange?: (value: string) => void; placeholder?: string; className?: string }) {
