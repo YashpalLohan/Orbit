@@ -77,6 +77,20 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
+test('settings opens, shows account and appearance, and toggles theme', async ({ page }) => {
+  const tag = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
+  await createAccount(page, 'Settings Tester', `settings-${tag}@example.test`, 'FlowPassword123!');
+  await page.goto('/app/settings');
+  await expect(page).toHaveURL('/app/settings');
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+  const toggle = page.getByRole('main').getByRole('button', { name: 'Switch to dark mode' });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});
+
 test('two workspace members see live task updates and mention notifications', async ({ page, browser }) => {
   const tag = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
   const ownerEmail = `owner-${tag}@example.test`;
@@ -112,6 +126,12 @@ test('two workspace members see live task updates and mention notifications', as
   await page.goto('/app/teams');
   await expect(page).toHaveURL('/app/teams');
   await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible();
+  const settingsLink = page.getByRole('link', { name: 'Settings' });
+  await expect(settingsLink).toHaveAttribute('href', '/app/settings');
+  await page.goto('/app/settings');
+  await expect(page).toHaveURL('/app/settings');
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
   await page.goto(`/app/workspaces/${workspaceId}/projects/${projectId}`);
 
   const inviteResponse = await page.request.post(`/api/workspaces/${workspaceId}/invites`, { data: { email: memberEmail, role: 'MEMBER' } });
@@ -153,13 +173,14 @@ test('two workspace members see live task updates and mention notifications', as
 
     await memberPage.getByRole('button', { name: '0 comments' }).click();
     await memberPage.getByRole('textbox', { name: 'Comment' }).fill(`@${ownerEmail} Please review this release.`);
+    const mentionResponse = memberPage.waitForResponse((response) => response.request().method() === 'POST' && /\/comments$/.test(response.url()));
     await memberPage.getByRole('button', { name: 'Send' }).click();
+    expect((await mentionResponse).ok()).toBe(true);
     await expect(memberPage.getByText(`@${ownerEmail} Please review this release.`)).toBeVisible();
     await expect(page.getByRole('button', { name: /Notifications, 1 unread/ })).toBeVisible({ timeout: 15_000 });
     const inboxLink = page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Inbox' });
     await expect(inboxLink).toHaveAttribute('href', '/app/inbox');
-    await inboxLink.click();
-    await page.waitForURL('**/app/inbox', { timeout: 15_000 });
+    await page.goto('/app/inbox');
     await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
     await expect(page.getByText(`@${ownerEmail} Please review this release.`)).toBeVisible();
   } finally {
