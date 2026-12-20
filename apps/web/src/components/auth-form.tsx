@@ -47,7 +47,7 @@ export function AuthForm({ mode, providers, redirectTo = '/app' }: AuthFormProps
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setError('We could not reach TeamFlow. Check your connection and try again.');
+      setError('We could not reach ORBIT. Check your connection and try again.');
     } finally {
       setPending(false);
     }
@@ -59,7 +59,7 @@ export function AuthForm({ mode, providers, redirectTo = '/app' }: AuthFormProps
       {signingUp ? <label className="block space-y-2 text-sm font-semibold">Your name<Input name="name" placeholder="Alex Morgan" autoComplete="name" minLength={2} maxLength={80} required /></label> : null}
       <label className="block space-y-2 text-sm font-semibold">{signingUp ? 'Work email' : 'Email address'}<Input name="email" type="email" placeholder="you@company.com" autoComplete="email" maxLength={254} required /></label>
       <label className="block space-y-2 text-sm font-semibold">{signingUp ? 'Create password' : 'Password'}<Input name="password" type="password" minLength={signingUp ? 8 : 1} maxLength={128} placeholder={signingUp ? 'At least 8 characters' : 'Your password'} autoComplete={signingUp ? 'new-password' : 'current-password'} required /></label>
-      {!signingUp ? <div className="flex justify-end"><a href="mailto:hello@teamflow.example?subject=Password%20help" className="text-xs font-semibold text-muted hover:text-ink">Need help signing in?</a></div> : null}
+      {!signingUp ? <div className="flex justify-end"><a href="mailto:hello@orbit.example?subject=Password%20help" className="text-xs font-semibold text-muted hover:text-ink">Need help signing in?</a></div> : null}
       {error ? <p role="alert" className="rounded-xl bg-coral/10 px-3 py-2.5 text-sm font-medium text-[#b43f29]">{error}</p> : null}
       <Button type="submit" disabled={pending} className="w-full">{pending ? 'Please wait…' : signingUp ? 'Create your account' : 'Sign in'} <ArrowRight size={15} /></Button>
     </form>

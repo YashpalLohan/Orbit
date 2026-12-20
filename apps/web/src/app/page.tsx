@@ -15,9 +15,9 @@ const features = [
   { icon: Zap, color: 'bg-amber/25 text-ink', title: 'A rhythm that gets better', body: 'Simple reporting helps you spot momentum and make your next plan smarter.' },
 ];
 const questions = [
-  ['Can my whole team use TeamFlow for free?', 'Yes. The Free plan is designed for small teams getting their projects into one shared workspace. You can invite teammates and start planning without a credit card.'],
+  ['Can my whole team use ORBIT for free?', 'Yes. The Free plan is designed for small teams getting their projects into one shared workspace. You can invite teammates and start planning without a credit card.'],
   ['Can I bring my existing projects over?', 'You can organize work into projects, tasks, and labels as soon as you join. Import tools are on our roadmap; the team can help with a larger move.'],
-  ['Does TeamFlow work on mobile?', 'Yes. The workspace adjusts to narrow screens so you can check in, update tasks, and keep conversations moving while you are away from your desk.'],
+  ['Does ORBIT work on mobile?', 'Yes. The workspace adjusts to narrow screens so you can check in, update tasks, and keep conversations moving while you are away from your desk.'],
   ['How does live collaboration work?', 'Changes sync as people work. You can see project activity and teammates who are currently working alongside you.'],
 ];
 
@@ -46,7 +46,7 @@ export default function Home() {
 
       <section className="bg-paper px-5 py-16 sm:px-8 sm:py-24"><div className="mx-auto max-w-7xl"><SectionIntro eyebrow="Good company makes good work" title={<>Teams finding their <span className="text-coral">flow.</span></>} body="A few notes from people who made a little more room for the work that matters." /><div className="mt-10 grid gap-4 md:grid-cols-3">{[
         { quote: 'We used to have five places for project updates. Now we have one plan that our whole team can actually follow.', person: 'Alyssa Lee', role: 'Design lead · Northwind Studio', tone: 'lime' as const, icon: '“' },
-        { quote: 'TeamFlow makes our weekly check-in shorter and our days a bit calmer. I can see what needs me without chasing people.', person: 'Conway Reed', role: 'Operations · Papertrail', tone: 'coral' as const, icon: '✳' },
+        { quote: 'ORBIT makes our weekly check-in shorter and our days a bit calmer. I can see what needs me without chasing people.', person: 'Conway Reed', role: 'Operations · Papertrail', tone: 'coral' as const, icon: '✳' },
         { quote: 'It feels light enough to use every day, but it still gives us the structure to deliver the big projects on time.', person: 'Jordan Blake', role: 'Founder · Sunroom Works', tone: 'amber' as const, icon: '↗' },
       ].map(({ quote, person, role, tone, icon }) => <Card key={person} className="flex h-full flex-col border-transparent bg-cream p-6 shadow-none sm:p-7"><div className="flex size-10 items-center justify-center rounded-xl bg-paper text-xl font-bold text-coral">{icon}</div><p className="mt-5 flex-1 text-base font-medium leading-7 text-body">“{quote}”</p><div className="mt-6 flex items-center gap-3 border-t border-line pt-5"><Avatar name={person} tone={tone} /><div><p className="text-sm font-bold text-ink">{person}</p><p className="text-xs text-muted">{role}</p></div><Heart size={16} className="ml-auto text-coral/70" /></div></Card>)}</div></div></section>
 

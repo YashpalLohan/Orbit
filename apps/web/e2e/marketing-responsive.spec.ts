@@ -36,7 +36,11 @@ test('public pages and sample MDX articles render', async ({ page }) => {
   for (const [path, heading] of pages) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
+    await expect(page).toHaveTitle(/ORBIT/);
   }
+  const favicon = await page.request.get('/icon.svg');
+  expect(favicon.ok()).toBe(true);
+  expect(favicon.headers()['content-type']).toContain('image/svg+xml');
 });
 
 test('dark theme keeps featured pricing and primary buttons readable', async ({ page }) => {

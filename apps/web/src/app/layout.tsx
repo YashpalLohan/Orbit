@@ -8,7 +8,7 @@ const heading = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-headin
 const interfaceFont = Inter({ subsets: ['latin'], variable: '--font-ui' });
 const handwritten = Caveat({ subsets: ['latin'], variable: '--font-handwritten', weight: ['400', '700'] });
 
-export const metadata: Metadata = { title: 'TeamFlow', description: 'A calm workspace for teams to plan and ship work together.' };
+export const metadata: Metadata = { title: 'ORBIT', description: 'A calm workspace for teams to plan and ship work together.' };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return <html lang="en" suppressHydrationWarning><head><Script id="teamflow-theme-init" strategy="beforeInteractive">{`try{var t=localStorage.getItem('teamflow-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}`}</Script></head><body className={`${heading.variable} ${interfaceFont.variable} ${handwritten.variable}`}>{children}</body></html>;

@@ -1,6 +1,6 @@
-# TeamFlow
+# ORBIT
 
-TeamFlow is a collaborative project workspace built with Next.js, PostgreSQL, Prisma, Auth.js, Socket.IO, Yjs, and Cloudflare R2. It combines a warm project board, collaborative task descriptions, comments, notifications, file attachments, and project analytics.
+ORBIT is a collaborative project workspace built with Next.js, PostgreSQL, Prisma, Auth.js, Socket.IO, Yjs, and Cloudflare R2. It combines a warm project board, collaborative task descriptions, comments, notifications, file attachments, and project analytics.
 
 ## Architecture
 
@@ -16,7 +16,7 @@ flowchart LR
   RT -->|room broadcasts, presence| Browser
 ```
 
-The attached FlowSync image is a visual reference only. Product names, illustration, and copy in this app are original TeamFlow work.
+The attached FlowSync image is a visual reference only. Product names, illustration, and copy in this app are original ORBIT work.
 
 ## Local development
 
@@ -40,13 +40,13 @@ Copy the example files; never commit populated `.env` files.
 | `DATABASE_URL` | web, realtime, db | PostgreSQL connection; use Neon’s pooled URL for web and its direct URL for the realtime service. |
 | `DIRECT_URL` | db, deploy build | Unpooled Neon URL for Prisma migrations. |
 | `AUTH_SECRET` | web, realtime | Shared Auth.js secret used for sessions and five-minute realtime tickets. Use a long random value. |
-| `AUTH_URL` | web | Public web origin, such as `https://teamflow.example.com`. |
+| `AUTH_URL` | web | Public web origin, such as `https://orbit.example.com`. |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | web | Optional GitHub OAuth credentials. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | web | Optional Google OAuth credentials. |
 | `PORT` | realtime | HTTP, Socket.IO, and Yjs WebSocket port; defaults to `4001`. |
 | `WEB_ORIGIN` | realtime | Comma-separated allowed browser origins, including the production Vercel domain. |
 | `REALTIME_URL` | web | Server-side realtime URL. |
-| `NEXT_PUBLIC_REALTIME_URL` | web | Browser-visible realtime URL, such as `https://teamflow-realtime.onrender.com`. |
+| `NEXT_PUBLIC_REALTIME_URL` | web | Browser-visible realtime URL, such as `https://orbit-realtime.onrender.com`. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | web | Cloudflare R2 S3-compatible credentials and bucket. Leave blank to disable file uploads. |
 | `CRON_SECRET` | web | Secret bearer token for `/api/cron/due-soon`. Vercel Cron sends it as `Authorization: Bearer …`. |
 | `RESEND_API_KEY`, `EMAIL_ENABLED` | web | Reserved optional email configuration. Email delivery is disabled by default. |

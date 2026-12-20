@@ -23,7 +23,7 @@ function Showcase() {
   return <div className="min-h-screen bg-cream text-ink transition-colors">
     <header className="sticky top-0 z-30 border-b border-line/80 bg-cream/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <a href="#top" className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight"><span className="flex size-9 items-center justify-center rounded-xl bg-ink text-white dark:bg-lime dark:text-[#172006]"><Check size={19} strokeWidth={3} /></span>TeamFlow <Badge variant="lime">UI kit</Badge></a>
+        <a href="#top" className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight"><span className="flex size-9 items-center justify-center rounded-xl bg-ink text-white dark:bg-lime dark:text-[#172006]"><Check size={19} strokeWidth={3} /></span>ORBIT <Badge variant="lime">UI kit</Badge></a>
         <nav className="hidden gap-6 text-sm font-medium text-muted md:flex"><a href="#foundations" className="hover:text-ink">Foundations</a><a href="#components" className="hover:text-ink">Components</a><a href="#patterns" className="hover:text-ink">Patterns</a></nav>
         <Button variant="secondary" size="sm" onClick={toggleTheme}>{isDark ? 'Light mode' : 'Dark mode'}</Button>
       </div>
@@ -31,10 +31,10 @@ function Showcase() {
 
     <main id="top" className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-16">
       <section className="max-w-3xl">
-        <Badge variant="outline" className="gap-2"><span className="size-2 rounded-full bg-coral" />The TeamFlow design language</Badge>
+        <Badge variant="outline" className="gap-2"><span className="size-2 rounded-full bg-coral" />The ORBIT design language</Badge>
         <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-[-0.045em] sm:text-6xl">Thoughtful tools for <span className="text-coral">work in motion.</span></h1>
         <p className="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">A warm, clear component system for planning together. Every surface, control, and status shares a common visual language.</p>
-        <div className="mt-7 flex flex-wrap gap-3"><Button size="lg" onClick={() => toast('You’re all set', 'Your TeamFlow workspace is ready to explore.')}>Explore the kit <span className="flex size-7 items-center justify-center rounded-full bg-lime text-ink"><ArrowRight size={16} /></span></Button><Button variant="secondary" size="lg"><CirclePlay size={17} /> See the patterns</Button></div>
+        <div className="mt-7 flex flex-wrap gap-3"><Button size="lg" onClick={() => toast('You’re all set', 'Your ORBIT workspace is ready to explore.')}>Explore the kit <span className="flex size-7 items-center justify-center rounded-full bg-lime text-ink"><ArrowRight size={16} /></span></Button><Button variant="secondary" size="lg"><CirclePlay size={17} /> See the patterns</Button></div>
       </section>
 
       <section id="foundations" className="scroll-mt-24 pt-20">
@@ -65,13 +65,13 @@ function Showcase() {
       </section>
 
       <section id="patterns" className="scroll-mt-24 pt-20">
-        <SectionHeading eyebrow="03 · Patterns" title="A board that feels like TeamFlow" description="The same building blocks come together to make a calm, useful workspace." />
+        <SectionHeading eyebrow="03 · Patterns" title="A board that feels like ORBIT" description="The same building blocks come together to make a calm, useful workspace." />
         <Card className="mt-7 overflow-hidden p-4 sm:p-7"><div className="flex flex-wrap items-center justify-between gap-4"><div><Badge variant="outline">PROJECT · WEB</Badge><h3 className="mt-3 font-display text-2xl font-extrabold tracking-tight">Website Refresh</h3><p className="mt-1 text-sm text-muted">Make our first impression feel like us.</p></div><div className="flex items-center gap-3"><AvatarStack people={[{ name: 'Alyssa Lee', tone: 'lime' }, { name: 'Conway Reed', tone: 'coral' }, { name: 'Jordan Blake', tone: 'amber' }]} /><IconButton icon={<Plus size={17} />} label="Add a teammate" className="border border-line bg-paper" /></div></div>
           <div className="mt-7 grid gap-4 md:grid-cols-3"><BoardColumn title="Up next" count="3" accent="bg-coral"><TaskCard title="Review the brand direction" tag="Design" priority="coral" assignee="Alyssa Lee" due="May 22" /><TaskCard title="Map the page structure" tag="Planning" priority="amber" assignee="Conway Reed" due="May 24" /></BoardColumn><BoardColumn title="In progress" count="2" accent="bg-amber"><TaskCard title="Build the component library" tag="Frontend" priority="lime" assignee="Jordan Blake" due="Today" active /></BoardColumn><BoardColumn title="Done" count="4" accent="bg-lime"><TaskCard title="Align on project goals" tag="Strategy" priority="lime" assignee="Sam Rivera" due="May 18" complete /></BoardColumn></div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream-dark p-4"><div className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-lime text-ink"><ShieldCheck size={18} /></span><div><p className="text-sm font-semibold">Your team is in sync</p><p className="text-xs text-muted">3 teammates active on this project</p></div></div><Button variant="secondary" size="sm">View activity <ArrowRight size={14} /></Button></div>
         </Card>
       </section>
-      <footer className="mt-20 flex flex-col gap-3 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"><span>TeamFlow · Design system</span><span>Warm by default. Clear at every step.</span></footer>
+      <footer className="mt-20 flex flex-col gap-3 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"><span>ORBIT · Design system</span><span>Warm by default. Clear at every step.</span></footer>
     </main>
   </div>;
 }

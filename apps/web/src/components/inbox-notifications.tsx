@@ -29,7 +29,7 @@ export function InboxNotifications({ initialItems }: { initialItems: InboxItem[]
       const projectId = typeof item.payload.projectId === 'string' ? item.payload.projectId : null;
       const workspaceId = typeof item.payload.workspaceId === 'string' ? item.payload.workspaceId : null;
       const href = taskId && projectId && workspaceId ? `/app/workspaces/${workspaceId}/projects/${projectId}#task-${taskId}` : null;
-      const content = String(item.payload.excerpt ?? item.payload.taskTitle ?? 'You have a TeamFlow update.');
+      const content = String(item.payload.excerpt ?? item.payload.taskTitle ?? 'You have a ORBIT update.');
       const body = <><div className="flex flex-wrap items-center gap-2"><Badge variant={item.type === 'MENTION' ? 'coral' : item.type === 'DUE_SOON' ? 'amber' : 'lime'}>{item.type.replaceAll('_', ' ')}</Badge><time className="text-xs text-muted">{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.createdAt))}</time>{!item.readAt ? <span className="ml-auto size-2 rounded-full bg-coral" aria-label="Unread"/> : null}</div><p className="mt-2 text-sm text-body">{content}</p></>;
       return <article key={item.id} className={`rounded-2xl border border-line p-4 ${item.readAt ? 'bg-paper' : 'bg-lime/10'}`}>
         <button type="button" onClick={() => void markRead(item)} className="w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime">{body}</button>
