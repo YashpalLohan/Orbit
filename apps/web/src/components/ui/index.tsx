@@ -104,7 +104,7 @@ export function DropdownItem({ children, onSelect, destructive = false }: { chil
 
 export const Tabs = TabsPrimitive.Root;
 export function TabsList({ children, className }: { children: ReactNode; className?: string }) { return <TabsPrimitive.List className={cn('inline-flex gap-1 rounded-full bg-cream-dark p-1', className)}>{children}</TabsPrimitive.List>; }
-export function TabsTrigger({ children, value }: { children: ReactNode; value: string }) { return <TabsPrimitive.Trigger value={value} className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition data-[state=active]:bg-paper data-[state=active]:text-ink data-[state=active]:shadow-sm">{children}</TabsPrimitive.Trigger>; }
+export function TabsTrigger({ children, value }: { children: ReactNode; value: string }) { return <TabsPrimitive.Trigger value={value} className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none text-muted transition data-[state=active]:bg-paper data-[state=active]:text-ink data-[state=active]:shadow-sm">{children}</TabsPrimitive.Trigger>; }
 export function TabsContent({ children, value, className }: { children: ReactNode; value: string; className?: string }) { return <TabsPrimitive.Content value={value} className={cn('pt-4 focus:outline-none', className)}>{children}</TabsPrimitive.Content>; }
 
 export function TooltipProvider({ children }: { children: ReactNode }) { return <TooltipPrimitive.Provider delayDuration={250}>{children}</TooltipPrimitive.Provider>; }

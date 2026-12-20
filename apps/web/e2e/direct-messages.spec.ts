@@ -28,6 +28,10 @@ test('workspace members can exchange direct messages live from Inbox', async ({ 
     await page.goto('/app/inbox');
     await memberPage.goto('/app/inbox');
     await expect(memberPage.getByRole('heading', { name: 'Orbit Owner' })).toBeVisible();
+    const messagesTab = memberPage.getByRole('tab', { name: /Messages/ });
+    await expect(messagesTab).toHaveCSS('display', 'flex');
+    await expect(messagesTab).toHaveCSS('align-items', 'center');
+    await expect(messagesTab).toHaveCSS('flex-direction', 'row');
     await memberPage.getByRole('tab', { name: /Updates/ }).click();
     await expect(memberPage.getByText('You’re all caught up')).toBeVisible();
     await memberPage.getByRole('tab', { name: /Messages/ }).click();
