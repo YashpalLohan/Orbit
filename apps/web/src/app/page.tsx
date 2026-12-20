@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { auth } from '@/auth';
 import {
   ArrowRight, ArrowUpRight, CalendarDays, Check, CheckCircle2, ChevronDown, CirclePlay,
-  Clock3, Heart, LayoutDashboard, MessageCircle, MessageSquare, ShieldCheck, Sparkles, Users, Zap,
+  Clock3, Heart, LayoutDashboard, MessageCircle, MessageSquare, ShieldCheck, Users, Zap,
 } from 'lucide-react';
 import { Avatar, AvatarStack, Badge, Button, Card } from '@/components/ui';
 import { HeroIllustration, MarketingCTA, MarketingFooter, MarketingNav, TrustStrip } from '@/components/marketing';
@@ -21,13 +23,15 @@ const questions = [
   ['How does live collaboration work?', 'Changes sync as people work. You can see project activity and teammates who are currently working alongside you.'],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth();
+  if (session?.user?.id) redirect('/app/workspaces');
   return <div className="min-h-screen bg-cream text-ink">
     <MarketingNav />
     <main>
       <section className="mx-auto grid max-w-[1420px] items-center gap-3 px-5 pb-9 pt-12 sm:px-8 sm:pt-16 lg:min-h-[690px] lg:grid-cols-[0.92fr_1.08fr] lg:gap-0 lg:pb-4 lg:pt-8">
         <div className="relative z-10 mx-auto w-full max-w-[630px] text-center lg:mx-0 lg:text-left">
-          <Badge variant="outline" className="rounded-full bg-paper px-3.5 py-2 shadow-sm"><span className="flex size-5 items-center justify-center rounded-full bg-coral text-white"><Sparkles size={12} fill="currentColor" /></span>Built for teams. Driven by results.</Badge>
+          <Badge variant="outline" className="rounded-full bg-paper px-3.5 py-2 shadow-sm"><span className="flex size-5 items-center justify-center rounded-full bg-coral text-white"><Users size={12} fill="currentColor" /></span>Built for teams. Driven by results.</Badge>
           <h1 className="mt-7 font-display text-[42px] font-extrabold leading-[1.06] tracking-[-0.055em] sm:text-[58px] lg:text-[66px] xl:text-[72px]">Work Together.<br />Stay Aligned.<br /><span className="relative inline-block text-coral">Ship Faster.<svg aria-hidden="true" viewBox="0 0 360 20" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-4 w-full"><path d="M7 13C65 4 101 8 148 12s85 4 125-3 63-4 80 1" fill="none" stroke="#111" strokeWidth="4" strokeLinecap="round" strokeDasharray="360" strokeDashoffset="360" className="animate-[draw_1.2s_.25s_ease-out_forwards]" /></svg></span></h1>
           <p className="mx-auto mt-7 max-w-[490px] text-base leading-7 text-body sm:text-lg sm:leading-8 lg:mx-0">One workspace for projects, conversations, deadlines and team productivity.</p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start"><Link href="/signup"><Button size="lg" className="w-full sm:w-auto">Get Started Free <span className="ml-2 flex size-7 items-center justify-center rounded-full bg-lime text-ink"><ArrowRight size={16} /></span></Button></Link><Link href="#how-it-works"><Button variant="secondary" size="lg" className="w-full sm:w-auto">Watch Demo <span className="ml-2 flex size-7 items-center justify-center rounded-full bg-cream-dark text-ink"><CirclePlay size={17} /></span></Button></Link></div>
