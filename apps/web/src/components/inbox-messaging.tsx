@@ -19,6 +19,7 @@ export function InboxMessaging({ contacts, currentUserId }: { contacts: MessageC
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const activeKeyRef = useRef(activeKey);
+  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
   const messagesPaneRef = useRef<HTMLDivElement>(null);
   const activeContact = useMemo(() => contacts.find((contact) => keyOf(contact) === activeKey) ?? null, [activeKey, contacts]);
 
@@ -49,15 +50,29 @@ export function InboxMessaging({ contacts, currentUserId }: { contacts: MessageC
   }, [activeContact, loadThread]);
 
   useEffect(() => {
+    if (!activeContact) return;
+    let interval: ReturnType<typeof setInterval>;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void loadThread(activeContact).catch(() => undefined);
+    };
+    interval = setInterval(refresh, 5000);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(interval); window.removeEventListener('focus', refresh); };
+  }, [activeContact, loadThread]);
+
+  useEffect(() => {
     if (!contacts.length) return;
     let cancelled = false;
     let socket: Socket<ServerToClientEvents, ClientToServerEvents> | undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let retryDelay = 1500;
     async function connect() {
       try {
         const token = await getRealtimeTicket();
         if (cancelled) return;
         socket = io(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001', { auth: { token }, reconnection: true, reconnectionDelay: 1000, reconnectionDelayMax: 10000 });
-        socket.on('connect', () => socket?.emit('notifications:join'));
+        socketRef.current = socket;
+        socket.on('connect', () => { retryDelay = 1500; socket?.emit('notifications:join'); });
         socket.on('direct-message:new', (message) => {
           const contactId = message.senderId === currentUserId ? message.recipientId : message.senderId;
           const contact = contacts.find((entry) => entry.id === contactId && entry.workspaceId === message.workspaceId);
@@ -73,10 +88,12 @@ export function InboxMessaging({ contacts, currentUserId }: { contacts: MessageC
             setUnreadCounts((current) => ({ ...current, [messageKey]: (current[messageKey] ?? 0) + 1 }));
           }
         });
-      } catch { /* Messaging remains available through its HTTP actions when realtime is offline. */ }
+      } catch {
+        if (!cancelled) { retryTimer = setTimeout(() => void connect(), retryDelay); retryDelay = Math.min(retryDelay * 2, 30_000); }
+      }
     }
     void connect();
-    return () => { cancelled = true; socket?.disconnect(); };
+    return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); socket?.disconnect(); socketRef.current = null; };
   }, [contacts, currentUserId, loadThread]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -89,13 +106,7 @@ export function InboxMessaging({ contacts, currentUserId }: { contacts: MessageC
       if (!response.ok || !data.message) throw new Error(data.error?.message ?? 'Could not send your message.');
       setMessages((current) => [...current, data.message!]);
       setDraft('');
-      const token = await getRealtimeTicket().catch(() => null);
-      if (token) {
-        const sender = io(process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4001', { auth: { token }, reconnection: false, autoConnect: false });
-        sender.connect();
-        sender.on('connect', () => { sender.emit('direct-message:sync', { messageId: data.message!.id }); sender.disconnect(); });
-        sender.on('connect_error', () => sender.disconnect());
-      }
+      socketRef.current?.emit('direct-message:sync', { messageId: data.message.id });
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not send your message.'); }
     finally { setSending(false); }
   }
