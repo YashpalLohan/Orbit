@@ -122,6 +122,20 @@ test('two workspace members see live task updates and mention notifications', as
     await expect(memberPage.getByText('Live', { exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText('Live', { exact: true })).toBeVisible({ timeout: 20_000 });
 
+    await page.getByRole('button', { name: 'Description' }).click();
+    await memberPage.getByRole('button', { name: 'Description' }).click();
+    const ownerEditor = page.locator('[contenteditable="true"]').first();
+    const memberEditor = memberPage.locator('[contenteditable="true"]').first();
+    await expect(ownerEditor).toBeVisible({ timeout: 20_000 });
+    await expect(memberEditor).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Synced live')).toBeVisible({ timeout: 20_000 });
+    await expect(memberPage.getByText('Synced live')).toBeVisible({ timeout: 20_000 });
+    await ownerEditor.fill(`Owner edit ${tag}`);
+    await expect(memberEditor).toContainText(`Owner edit ${tag}`, { timeout: 15_000 });
+    await memberEditor.press('End');
+    await memberEditor.pressSequentially(` + member edit ${tag}`);
+    await expect(ownerEditor).toContainText(`member edit ${tag}`, { timeout: 15_000 });
+
     await page.getByLabel(`Status for ${taskName}`).selectOption('IN_PROGRESS');
     await expect(memberPage.getByLabel(`Status for ${taskName}`)).toHaveValue('IN_PROGRESS', { timeout: 10_000 });
 
