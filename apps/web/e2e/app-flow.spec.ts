@@ -17,6 +17,11 @@ test('a new teammate can create a project, comment, move work, and search', asyn
   await expect(page.getByRole('textbox', { name: 'Workspace name' })).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Workspace name' }).first().fill(workspaceName);
   await page.getByRole('button', { name: /Create workspace/ }).first().click();
+  const workspaceSwitcher = page.locator('aside details[aria-label="Workspace switcher"]');
+  await workspaceSwitcher.locator('summary').click();
+  const workspaceOption = page.locator('aside').getByRole('navigation', { name: 'Available workspaces' }).getByRole('link', { name: new RegExp(workspaceName) });
+  await expect(workspaceOption).toBeVisible();
+  await expect(workspaceOption).toHaveAttribute('href', /\/app\/workspaces\//);
   await page.getByRole('link', { name: /Open projects/ }).click();
 
   await page.getByRole('textbox', { name: 'Project name' }).fill(projectName);
