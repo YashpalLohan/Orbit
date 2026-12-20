@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { acceptInviteSchema, validationError } from '@teamflow/shared';
-import { prisma } from '@teamflow/db';
+import { prisma, type Prisma } from '@teamflow/db';
 import { apiError } from '@/lib/api-response';
 import { requireSignedInUser } from '@/lib/workspace-access';
 import { isRateLimited, requestIp } from '@/lib/rate-limit';
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   if (!invite || invite.acceptedAt || invite.expiresAt <= new Date()) return apiError(404, 'INVITE_UNAVAILABLE', 'This invite link is invalid or has expired.');
   if (invite.email && invite.email.toLowerCase() !== user.email?.toLowerCase()) return apiError(403, 'INVITE_EMAIL_MISMATCH', 'Sign in with the email address this invite was sent to.');
 
-  const outcome = await prisma.$transaction(async (transaction) => {
+  const outcome = await prisma.$transaction(async (transaction: Prisma.TransactionClient) => {
     const consumed = await transaction.invite.updateMany({
       where: { id: invite.id, acceptedAt: null, expiresAt: { gt: new Date() } },
       data: { acceptedAt: new Date() },
